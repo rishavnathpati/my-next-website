@@ -53,7 +53,7 @@ function ContactCTAComponent() {
                 <p className="text-foreground mb-4 pl-4 group hover:bg-primary/5 rounded transition-colors">
                   <span className="text-green-500 animate-pulse">●</span>
                   <span className="ml-2 group-hover:text-primary transition-colors">
-                    Available for freelance projects and collaborations
+                    Available for freelance Unity and XR work
                   </span>
                 </p>
 

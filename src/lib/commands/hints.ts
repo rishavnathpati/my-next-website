@@ -1,5 +1,7 @@
-import { Command, registerCommand, getAllCommands } from '@/lib/commands/index';
+import { Command, registerCommand, getAllCommands, type CommandConsoleContext } from '@/lib/commands/index';
 import { currentDirectory } from '@/lib/filesystem';
+
+const formatPath = (path: string) => (path ? `~/${path}` : '~');
 
 // Hint command - suggest commands based on context
 const hintCommand: Command = {
@@ -9,7 +11,7 @@ const hintCommand: Command = {
   category: 'utility',
   aliases: ['suggest', 'tip'],
   execute: (args, console) => {
-    console.log('💡 Smart Suggestions');
+    console.log('Smart Suggestions');
     console.log('');
     
     // Context-aware hints
@@ -17,38 +19,38 @@ const hintCommand: Command = {
       // At root directory
       console.log('You\'re at the root directory. Here are some suggestions:');
       console.log('');
-      console.log('⭐ Best Stuff First:');
-      console.log('  • cat featured/START_HERE.txt    - Quick intro to my best work');
-      console.log('  • cat featured/current-work.md   - What I\'m building now');
-      console.log('  • cat featured/best-projects.json - Top 4 projects');
+      console.log('Start here:');
+      console.log('  - cat featured/START_HERE.txt    - Quick intro to featured work');
+      console.log('  - cat featured/current-work.md   - Current focus');
+      console.log('  - cat featured/best-projects.json - Selected projects');
       console.log('');
-      console.log('🔍 Discovery:');
-      console.log('  • grep "AI"                      - Find AI-related work');
-      console.log('  • tree                           - See full structure');
-      console.log('  • tour                           - Guided walkthrough');
+      console.log('Discovery:');
+      console.log('  - grep "AI"                      - Find AI-related work');
+      console.log('  - tree                           - See full structure');
+      console.log('  - tour                           - Guided walkthrough');
       console.log('');
-      console.log('📂 Full Details:');
-      console.log('  • cat about/profile.md           - Complete background');
-      console.log('  • cat portfolio/projects.md      - All projects');
+      console.log('Full details:');
+      console.log('  - cat about/profile.md           - Full background');
+      console.log('  - cat portfolio/projects.md      - All projects');
     } else {
       // In a subdirectory
-      console.log(`You're in ~/${currentDirectory}. Here are some suggestions:`);
+      console.log(`You're in ${formatPath(currentDirectory)}. Here are some suggestions:`);
       console.log('');
-      console.log('📂 Navigation:');
-      console.log('  • ls                - See what\'s here');
-      console.log('  • cd ~              - Go back to root');
-      console.log('  • pwd               - Confirm your location');
+      console.log('Navigation:');
+      console.log('  - ls                - See what\'s here');
+      console.log('  - cd ~              - Go back to root');
+      console.log('  - pwd               - Confirm your location');
       console.log('');
-      console.log('👀 Explore:');
-      console.log('  • cat [filename]    - Read a file');
-      console.log('  • grep [pattern]    - Search in this directory');
+      console.log('Explore:');
+      console.log('  - cat [filename]    - Read a file');
+      console.log('  - grep [pattern]    - Search in this directory');
     }
     
     console.log('');
-    console.log('🔍 Discovery commands:');
-    console.log('  • find [pattern]    - Find files by name');
-    console.log('  • grep [text]       - Search through content');
-    console.log('  • history           - See your command history');
+    console.log('Discovery commands:');
+    console.log('  - find [pattern]    - Find files by name');
+    console.log('  - grep [text]       - Search through content');
+    console.log('  - history           - See your command history');
     console.log('');
     console.success('Tip: Use "help" to see all available commands!');
   }
@@ -61,7 +63,7 @@ const aliasCommand: Command = {
   usage: 'alias',
   category: 'utility',
   execute: (args, console) => {
-    console.log('📝 Command Aliases & Shortcuts');
+    console.log('Command Aliases and Shortcuts');
     console.log('');
     console.log('These commands have shorter aliases:');
     console.log('');
@@ -76,14 +78,14 @@ const aliasCommand: Command = {
     
     commandsWithAliases.forEach(cmd => {
       const aliasStr = cmd.aliases!.join(', ');
-      console.log(`${cmd.name.padEnd(15)} → ${aliasStr}`);
+      console.log(`${cmd.name.padEnd(15)} -> ${aliasStr}`);
     });
     
     console.log('');
-    console.log('💡 Pro tips:');
-    console.log('  • Use ↑/↓ arrows to navigate command history');
-    console.log('  • Combine commands: cd about && cat profile.md');
-    console.log('  • Use flags: ls -l for detailed listings');
+    console.log('Tips:');
+    console.log('  - Use Up/Down arrows to navigate command history');
+    console.log('  - Combine commands: cd about && cat profile.md');
+    console.log('  - Use flags: ls -l for detailed listings');
   }
 };
 
@@ -122,31 +124,31 @@ const cheatCommand: Command = {
     console.success('╚═══════════════════════════════════════════════════════════════════════╝');
     console.log('');
     
-    console.log('📂 Navigation (cheat navigation)');
+    console.log('Navigation (cheat navigation)');
     console.log('  cd [dir]         Change directory');
     console.log('  ls [-l]          List files');
     console.log('  pwd              Show location');
     console.log('  tree             View structure');
     console.log('');
     
-    console.log('🔍 Search (cheat search)');
+    console.log('Search (cheat search)');
     console.log('  grep [pattern]   Search content');
     console.log('  find [name]      Find files');
     console.log('');
     
-    console.log('📄 Files (cheat files)');
+    console.log('Files (cheat files)');
     console.log('  cat [file]       Display file');
     console.log('  whoami           Quick intro');
     console.log('');
     
-    console.log('🛠️  Utility');
+    console.log('Utility');
     console.log('  help             All commands');
     console.log('  clear            Clear screen');
     console.log('  history          Command history');
     console.log('  hint             Smart suggestions');
     console.log('');
     
-    console.log('📚 Learning');
+    console.log('Learning');
     console.log('  tour             Guided tour');
     console.log('  tutorial         Tutorials');
     console.log('');
@@ -155,8 +157,8 @@ const cheatCommand: Command = {
   }
 };
 
-function showNavigationCheat(console: any) {
-  console.log('📂 Navigation Commands - Detailed Reference');
+function showNavigationCheat(console: CommandConsoleContext) {
+  console.log('Navigation Commands - Detailed Reference');
   console.log('');
   console.log('cd [directory]       Change to directory');
   console.log('  cd about           Go to about directory');
@@ -176,8 +178,8 @@ function showNavigationCheat(console: any) {
   console.log('  tree portfolio');
 }
 
-function showSearchCheat(console: any) {
-  console.log('🔍 Search Commands - Detailed Reference');
+function showSearchCheat(console: CommandConsoleContext) {
+  console.log('Search Commands - Detailed Reference');
   console.log('');
   console.log('grep [pattern] [path]     Search through file contents');
   console.log('  grep "Unity"            Search all files for "Unity"');
@@ -192,8 +194,8 @@ function showSearchCheat(console: any) {
   console.log('  find "summary"');
 }
 
-function showFilesCheat(console: any) {
-  console.log('📄 File Commands - Detailed Reference');
+function showFilesCheat(console: CommandConsoleContext) {
+  console.log('File Commands - Detailed Reference');
   console.log('');
   console.log('cat [file]               Display file contents');
   console.log('  cat README.md          Read README file');
@@ -217,4 +219,3 @@ registerCommand(cheatCommand);
 
 // Export for importing in main file
 export { hintCommand, aliasCommand, cheatCommand };
-

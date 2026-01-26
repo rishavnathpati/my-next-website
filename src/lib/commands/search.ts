@@ -21,7 +21,15 @@ const grepCommand: Command = {
     console.log(`Searching for "${pattern}"...`);
     console.log('');
     
-    const results = grepFiles(pattern, searchPath);
+    let results: { path: string; matches: string[] }[] = [];
+
+    try {
+      results = grepFiles(pattern, searchPath);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid pattern';
+      console.error(`grep: ${message}`);
+      return;
+    }
     
     if (results.length === 0) {
       console.warn(`No matches found for "${pattern}"`);
@@ -33,7 +41,7 @@ const grepCommand: Command = {
     console.log('');
     
     results.forEach(result => {
-      console.success(`📄 ${result.path}`);
+      console.success(`[file] ${result.path}`);
       result.matches.slice(0, 5).forEach(match => {
         console.log(`   ${match}`);
       });
@@ -43,7 +51,7 @@ const grepCommand: Command = {
       console.log('');
     });
     
-    console.log(`💡 Tip: Use "cat ${results[0].path}" to view the full file`);
+    console.log(`Tip: Use "cat ${results[0].path}" to view the full file`);
   }
 };
 
@@ -67,7 +75,15 @@ const findCommand: Command = {
     console.log(`Searching for files matching "${pattern}"...`);
     console.log('');
     
-    const results = findFiles(pattern, searchPath);
+    let results: ReturnType<typeof findFiles> = [];
+
+    try {
+      results = findFiles(pattern, searchPath);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid pattern';
+      console.error(`find: ${message}`);
+      return;
+    }
     
     if (results.length === 0) {
       console.warn(`No files found matching "${pattern}"`);
@@ -79,7 +95,7 @@ const findCommand: Command = {
     console.log('');
     
     results.forEach(result => {
-      const icon = result.file.type === 'directory' ? '📁' : '📄';
+      const icon = result.file.type === 'directory' ? '[dir]' : '[file]';
       const displayPath = result.path;
       console.log(`${icon} ${displayPath}`);
     });
@@ -88,9 +104,9 @@ const findCommand: Command = {
     if (results.length > 0) {
       const firstResult = results[0];
       if (firstResult.file.type === 'directory') {
-        console.log(`💡 Tip: Use "cd ${firstResult.path}" to navigate to this directory`);
+        console.log(`Tip: Use "cd ${firstResult.path}" to navigate to this directory`);
       } else {
-        console.log(`💡 Tip: Use "cat ${firstResult.path}" to view this file`);
+        console.log(`Tip: Use "cat ${firstResult.path}" to view this file`);
       }
     }
   }
@@ -118,7 +134,7 @@ const treeCommand: Command = {
     treeLines.forEach(line => console.log(line));
     
     console.log('');
-    console.log('💡 Tip: Use "cd [directory]" to navigate or "cat [file]" to read files');
+    console.log('Tip: Use "cd [directory]" to navigate or "cat [file]" to read files');
   }
 };
 
@@ -129,4 +145,3 @@ registerCommand(treeCommand);
 
 // Export for importing in main file
 export { grepCommand, findCommand, treeCommand };
-

@@ -46,11 +46,10 @@ function formatSkillsContent(): string {
     lines.push(`${category.description}\n`);
     
     category.skills.forEach(skill => {
-      const level = skill.level ? '█'.repeat(skill.level) + '░'.repeat(5 - skill.level) : '';
-      const icon = skill.icon || '•';
-      lines.push(`${icon} ${skill.name.padEnd(30)} ${level} ${skill.level}/5`);
+      const level = skill.level ? '#'.repeat(skill.level) + '.'.repeat(5 - skill.level) : '';
+      lines.push(`- ${skill.name.padEnd(30)} ${level} ${skill.level}/5`);
       if (skill.description) {
-        lines.push(`  └─ ${skill.description}`);
+        lines.push(`  - ${skill.description}`);
       }
     });
     lines.push('');
@@ -73,11 +72,11 @@ function formatExperienceContent(): string {
   professionalExperience.forEach((exp, index) => {
     lines.push(`### ${index + 1}. ${exp.title}`);
     lines.push(`**${exp.company}** | ${exp.location}`);
-    lines.push(`📅 ${exp.period}`);
+    lines.push(`Period: ${exp.period}`);
     lines.push('');
-    lines.push('**Key Achievements:**');
+    lines.push('**Highlights:**');
     exp.description.forEach(desc => {
-      lines.push(`  • ${desc}`);
+      lines.push(`  - ${desc}`);
     });
     if (exp.skills) {
       lines.push('');
@@ -95,7 +94,7 @@ function formatEducationContent(): string {
   education.forEach((edu, index) => {
     lines.push(`## ${index + 1}. ${edu.degree}`);
     lines.push(`**${edu.institution}** | ${edu.location}`);
-    lines.push(`📅 ${edu.period}`);
+    lines.push(`Period: ${edu.period}`);
     lines.push('');
     lines.push(edu.description);
     lines.push('');
@@ -114,8 +113,8 @@ function formatPortfolioContent(): string {
     if (items.length > 0) {
       lines.push(`## ${cat}`);
       lines.push('');
-      items.forEach((item, idx) => {
-        const highlight = item.isHighlighted ? '⭐' : '•';
+      items.forEach((item) => {
+        const highlight = item.isHighlighted ? '*' : '-';
         lines.push(`${highlight} ${item.title}`);
         lines.push(`  ${item.description}`);
         lines.push(`  Tags: ${item.tags.join(', ')}`);
@@ -140,15 +139,15 @@ function formatContactContent(): string {
   
   contactInfo.forEach(info => {
     if (info.isPrimary) {
-      lines.push(`💬 ${info.text}`);
+      lines.push(`Primary: ${info.text}`);
     } else {
-      lines.push(`• ${info.text}`);
+      lines.push(`- ${info.text}`);
     }
   });
   
   lines.push('');
   lines.push('---');
-  lines.push('Email: nathpatirishav@gmail.com');
+  lines.push('Email: patirishavnath@gmail.com');
   lines.push('GitHub: github.com/rishavnathpati');
   lines.push('LinkedIn: linkedin.com/in/rishavnathpati');
   
@@ -158,19 +157,18 @@ function formatContactContent(): string {
 function formatREADME(): string {
   return `# Rishav Nath Pati - Portfolio
 
-Welcome to my interactive terminal portfolio! 👋
+Welcome to the interactive terminal portfolio.
 
-This isn't just styled to *look* like a terminal — it actually works like one.
-You can navigate directories, read files, search through content, and discover things.
+This site behaves like a terminal: navigate directories, read files, search through content, and explore.
 
-## ⭐ Start Here
+## Start Here
 
-If you're short on time, check these out first:
+If you are short on time:
 
 \`\`\`bash
-cat featured/START_HERE.txt     # Quick intro to my best work
-cat featured/current-work.md    # What I'm building now
-cat featured/best-projects.json # Top 4 projects
+cat featured/START_HERE.txt     # Quick intro to featured work
+cat featured/current-work.md    # Current focus
+cat featured/best-projects.json # Selected projects
 \`\`\`
 
 ## How to Navigate
@@ -189,13 +187,13 @@ help            # Show all available commands
 ## Directory Structure
 
 ~/
-├── featured/       # ⭐ START HERE - Best work and current projects
+├── featured/       # Start here - curated work and current focus
 ├── portfolio/      # All projects and work samples
-├── about/          # Who I am, what I do
+├── about/          # Background and focus areas
 ├── experience/     # Work history
 ├── skills/         # Technical skills
 ├── education/      # Academic background
-├── contact/        # How to reach me
+├── contact/        # Contact details
 └── README.md       # This file
 
 ## Explore More
@@ -207,17 +205,15 @@ grep "AI"                   # Find AI-related work
 tour                        # Guided walkthrough
 \`\`\`
 
-## Fun Stuff
+## Other Features
 
-- 🎮 Hidden easter eggs (try the Konami code!)
-- 📜 Command history with arrow keys
-- 🔍 Full-text search through everything
-- 🌳 Visual directory tree
-- 💡 Smart hints and suggestions
+- Hidden easter eggs (try the Konami code)
+- Command history with arrow keys
+- Full-text search through everything
+- Directory tree view
+- Contextual hints and suggestions
 
-Type \`help\` to see all commands or \`cat featured/START_HERE.txt\` to jump straight to the good stuff.
-
-Happy exploring! 🚀
+Type \`help\` to see all commands or \`cat featured/START_HERE.txt\` to get started.
 `;
 }
 
@@ -236,25 +232,25 @@ export const virtualFileSystem: Record<string, VirtualFile> = {
         type: 'file',
         content: `# START_HERE.txt
 
-I'm Rishav — I build AI NPCs, speech systems, and VR characters at Convai.
-This directory is the fast lane through the good stuff.
+I'm Rishav. I build conversational NPC systems, speech integration, and VR character interaction in Unity at Convai.
+This directory is a quick entry point to the work.
 
-## If you're short on time
-- cat featured/current-work.md        # What I'm shaping this week
-- cat featured/best-projects.json     # 4 projects to judge me by
+## If you are short on time
+- cat featured/current-work.md        # Current focus
+- cat featured/best-projects.json     # Selected projects
 - tour                                # Guided walkthrough of the terminal
-- cat contact/info.md                 # Say hi or book time
+- cat contact/info.md                 # Contact details
 
-## Deep-dive commands
-- cat about/profile.md            # Background + how I think
-- ls portfolio/                   # Everything else I've shipped
-- cat portfolio/convai-integration.json # More detail on the flagship build
-- help                            # Complete command list
+## Go deeper
+- cat about/profile.md                # Background and working style
+- ls portfolio/                       # Full project list
+- cat portfolio/projects.md           # Project summaries
+- help                                # Command list
 
-## Keep an eye on
-- current-work.md                 # Updated whenever I land a new win
-- best-projects.json              # Curated, no filler
-- README.md                       # Cheatsheet if you're lost
+## Notes
+- current-work.md                     # Updated as work changes
+- best-projects.json                  # Curated list
+- README.md                           # Terminal guide
 `,
         size: 1024,
         permissions: '-rw-r--r--',
@@ -265,21 +261,21 @@ This directory is the fast lane through the good stuff.
         type: 'file',
         content: `# Current Work Log
 
-## Convai — AI NPCs that can actually talk
-- Maintaining the speech stack: Unity <-> gRPC streaming, safety filters, and fallback TTS so characters never drop a line.
-- Prompt + memory systems that keep personalities intact even when the conversation gets chaotic.
-- Editor tooling for designers (conversation debugger, latency tracer, persona switchers) so they can iterate without calling me.
-- Recent wins: 22% faster round trip on Quest 3, new utterance tagging that lets writers script reactions in plain text.
+## Convai - conversational NPC systems in Unity
+- Maintaining the speech stack: Unity <-> gRPC streaming, safety filters, and fallback TTS so characters stay responsive.
+- Prompt and memory systems that keep character behavior consistent across sessions.
+- Editor tooling for designers (conversation debugger, latency tracer, persona switchers) so they can iterate without engineering help.
+- Recent work: reduced round-trip latency on Quest 3 and added utterance tagging for writer-authored reactions.
 
-## Quest 3 + VR experiments
-- Building a "presence lab" scene where NPCs respond to head direction, gaze, and proxemics so testing feels like theatre, not QA.
-- Prototyping lightweight full-body IK + facial cues that survive mobile hardware limits.
-- Running mixed-reality capture sessions to watch how people naturally approach AI-driven characters.
+## Quest 3 and VR experiments
+- Building a "presence lab" scene where NPCs respond to head direction, gaze, and proxemics for repeatable testing.
+- Prototyping lightweight full-body IK and facial cues for standalone hardware.
+- Running mixed-reality capture sessions to observe natural interaction patterns.
 
-## Tools + glue work
-- Tiny Python services (FastAPI, websockets) that let Unity talk to speech and LLM infra without bloating the game build.
-- Command-line utilities for QA to replay dialogue transcripts and flag weird behaviour.
-- Android + Quest automations for deploying test builds every Friday without babysitting adb.
+## Tools and glue work
+- Small Python services (FastAPI, websockets) that let Unity talk to speech and LLM services without bloating the build.
+- Command-line utilities for QA to replay dialogue transcripts and flag anomalies.
+- Android and Quest automation for deploying test builds without manual adb steps.
 
 ## Go deeper
 - cat featured/best-projects.json
@@ -298,29 +294,29 @@ This directory is the fast lane through the good stuff.
             title: 'Convai Unity Speech Stack',
             tech: ['Unity', 'C#', 'gRPC', 'LLM tooling', 'Quest 3'],
             description: 'End-to-end conversational pipeline so studios can drop AI NPCs into their projects without touching infrastructure.',
-            impact: 'Supports 100K+ daily interactions with guardrails, personality memory, and latency tuned for VR.',
-            why_cool: 'It feels like debugging a game server and a writer’s room at the same time — and it works inside a headset.'
+            impact: 'Enables conversational NPCs with guardrails, memory, and latency tuned for VR.',
+            why_cool: 'Combines real-time networking, dialogue tooling, and in-headset UX constraints.'
           },
           {
             title: 'Quest 3 NPC Playtest Lab',
             tech: ['Unity', 'XR Interaction Toolkit', 'Cinemachine', 'LLM eval'],
             description: 'Sandbox scene for rehearsing embodied conversations: gaze tracking, proximity rules, and reactive body language.',
-            impact: 'Used weekly by design + narrative teams to spot rough edges before demos; catches 90% of weirdness before QA.',
-            why_cool: 'Turns AI testing into improv theatre — you can feel when an NPC draws you in or drifts off.'
+            impact: 'Used by design and narrative teams to evaluate NPC behavior before demos.',
+            why_cool: 'Turns AI testing into a repeatable rehearsal workflow.'
           },
           {
             title: 'Hand Gesture Controlled GUI',
             tech: ['Python', 'OpenCV', 'MediaPipe', 'PySide'],
             description: 'Camera-based interaction layer that maps gestures to desktop actions for accessibility and prototyping.',
-            impact: 'Tracks fingertips at 30+ FPS on consumer hardware; demoed internally for touchless kiosks.',
-            why_cool: 'It’s the closest I’ve been to waving at my computer and having it actually understand.'
+            impact: 'Runs on consumer hardware and supports touchless interaction demos.',
+            why_cool: 'Bridges computer vision input to desktop actions.'
           },
           {
             title: 'BeatRex Ball',
             tech: ['Unity', 'C#', 'FMOD', 'Mobile'],
             description: 'A rhythm runner where obstacles sync to procedural beats so every level feels like a live set.',
-            impact: 'Launched on iOS + Android with 10K organic downloads and <50 MB build size.',
-            why_cool: 'Gameplay is literally driven by audio analysis — miss the beat and you feel it instantly.'
+            impact: 'Released on iOS and Android with a compact build.',
+            why_cool: 'Gameplay is driven by audio analysis.'
           }
         ], null, 2),
         size: 1536,
@@ -537,7 +533,7 @@ This directory is the fast lane through the good stuff.
         name: 'social-links.json',
         type: 'file',
         content: JSON.stringify({
-          email: 'nathpatirishav@gmail.com',
+          email: 'patirishavnath@gmail.com',
           phone: '+91 9123877594',
           github: 'https://github.com/rishavnathpati',
           linkedin: 'https://linkedin.com/in/rishavnathpati',
@@ -569,8 +565,7 @@ This directory is the fast lane through the good stuff.
       location: 'Kalyani, West Bengal, India',
       bio: aboutData.summary,
       status: 'Currently at Convai',
-      yearsOfExperience: 3,
-      projectsCompleted: 10,
+      yearsOfExperience: 3.5,
       focus: ['AI NPCs', 'Speech Systems', 'VR', 'Real-time Interaction', 'Unity3D']
     }, null, 2),
     size: 512,
@@ -582,53 +577,60 @@ This directory is the fast lane through the good stuff.
 /**
  * Current working directory state (to be managed by commands)
  */
-export let currentDirectory = '~';
+export let currentDirectory = '';
 export const setCurrentDirectory = (dir: string) => {
   currentDirectory = dir;
 };
+
+function normalizeSegments(path: string): string {
+  const segments = path.split('/').filter(Boolean);
+  const resolved: string[] = [];
+
+  for (const segment of segments) {
+    if (segment === '.' || segment === '') continue;
+    if (segment === '..') {
+      resolved.pop();
+      continue;
+    }
+    resolved.push(segment);
+  }
+
+  return resolved.join('/');
+}
 
 /**
  * Resolve path (handles ~, /, .., .)
  */
 export function resolvePath(path: string, current: string = currentDirectory): string {
-  // Handle absolute paths
-  if (path.startsWith('~')) {
-    path = path.slice(1);
+  const trimmed = path.trim();
+
+  if (trimmed === '' || trimmed === '.') {
+    return normalizeSegments(current);
   }
-  if (path.startsWith('/')) {
-    path = path.slice(1);
+
+  const isAbsolute = trimmed.startsWith('~') || trimmed.startsWith('/');
+  let cleaned = trimmed;
+
+  if (cleaned.startsWith('~')) {
+    cleaned = cleaned.slice(1);
   }
-  
-  // Handle current directory
-  if (path === '.' || path === '') {
-    return current === '~' ? '' : current;
+  if (cleaned.startsWith('/')) {
+    cleaned = cleaned.slice(1);
   }
-  
-  // Handle parent directory
-  if (path === '..') {
-    if (current === '~' || current === '') {
-      return '';
-    }
-    const parts = current.split('/').filter(Boolean);
-    parts.pop();
-    return parts.join('/');
-  }
-  
-  // Combine current and new path
-  if (current === '~' || current === '') {
-    return path;
-  }
-  
-  return `${current}/${path}`.replace(/\/+/g, '/');
+
+  const base = isAbsolute ? '' : current;
+  const combined = base ? `${base}/${cleaned}` : cleaned;
+
+  return normalizeSegments(combined);
 }
 
 /**
  * Get file/directory at path
  */
-export function getFileAtPath(path: string): VirtualFile | null {
-  const normalizedPath = resolvePath(path);
-  
-  if (normalizedPath === '' || normalizedPath === '~') {
+export function getFileAtPath(path: string, current: string = currentDirectory): VirtualFile | null {
+  const normalizedPath = resolvePath(path, current);
+
+  if (normalizedPath === '') {
     return {
       name: '~',
       type: 'directory',
@@ -637,22 +639,27 @@ export function getFileAtPath(path: string): VirtualFile | null {
       modified: '2024-01-15'
     };
   }
-  
+
   const parts = normalizedPath.split('/').filter(Boolean);
-  let current: VirtualFile | null = null;
+  let currentFile: VirtualFile | null = null;
   let currentChildren = virtualFileSystem;
-  
-  for (const part of parts) {
-    if (!currentChildren[part]) {
+
+  for (let index = 0; index < parts.length; index += 1) {
+    const part = parts[index];
+    const next = currentChildren[part];
+    if (!next) {
       return null;
     }
-    current = currentChildren[part];
-    if (current.type === 'directory' && current.children) {
-      currentChildren = current.children;
+    currentFile = next;
+    if (index < parts.length - 1) {
+      if (next.type !== 'directory' || !next.children) {
+        return null;
+      }
+      currentChildren = next.children;
     }
   }
-  
-  return current;
+
+  return currentFile;
 }
 
 /**
@@ -681,7 +688,16 @@ export function listDirectory(path: string = ''): VirtualFile[] {
  */
 export function findFiles(pattern: string, searchPath: string = ''): { path: string; file: VirtualFile }[] {
   const results: { path: string; file: VirtualFile }[] = [];
-  const regex = new RegExp(pattern, 'i');
+  let regex: RegExp;
+
+  try {
+    regex = new RegExp(pattern, 'i');
+  } catch (error) {
+    if (error instanceof Error) {
+      throw new Error(`Invalid pattern: ${error.message}`);
+    }
+    throw new Error('Invalid pattern');
+  }
   
   function search(currentPath: string, children: Record<string, VirtualFile>) {
     for (const [name, file] of Object.entries(children)) {
@@ -697,10 +713,12 @@ export function findFiles(pattern: string, searchPath: string = ''): { path: str
     }
   }
   
-  const startDir = getFileAtPath(searchPath);
+  const normalizedSearchPath = resolvePath(searchPath);
+  const startDir = getFileAtPath(normalizedSearchPath, '');
+
   if (startDir && startDir.type === 'directory' && startDir.children) {
-    search(searchPath, startDir.children);
-  } else {
+    search(normalizedSearchPath, startDir.children);
+  } else if (normalizedSearchPath === '') {
     search('', virtualFileSystem);
   }
   
@@ -712,7 +730,16 @@ export function findFiles(pattern: string, searchPath: string = ''): { path: str
  */
 export function grepFiles(pattern: string, searchPath: string = ''): { path: string; matches: string[] }[] {
   const results: { path: string; matches: string[] }[] = [];
-  const regex = new RegExp(pattern, 'gi');
+  let regex: RegExp;
+
+  try {
+    regex = new RegExp(pattern, 'i');
+  } catch (error) {
+    if (error instanceof Error) {
+      throw new Error(`Invalid pattern: ${error.message}`);
+    }
+    throw new Error('Invalid pattern');
+  }
   
   function search(currentPath: string, children: Record<string, VirtualFile>) {
     for (const [name, file] of Object.entries(children)) {
@@ -740,10 +767,12 @@ export function grepFiles(pattern: string, searchPath: string = ''): { path: str
     }
   }
   
-  const startDir = getFileAtPath(searchPath);
+  const normalizedSearchPath = resolvePath(searchPath);
+  const startDir = getFileAtPath(normalizedSearchPath, '');
+
   if (startDir && startDir.type === 'directory' && startDir.children) {
-    search(searchPath, startDir.children);
-  } else {
+    search(normalizedSearchPath, startDir.children);
+  } else if (normalizedSearchPath === '') {
     search('', virtualFileSystem);
   }
   
@@ -753,33 +782,38 @@ export function grepFiles(pattern: string, searchPath: string = ''): { path: str
 /**
  * Generate tree structure
  */
-export function generateTree(path: string = '', prefix: string = '', isLast: boolean = true): string[] {
-  const lines: string[] = [];
-  const dir = getFileAtPath(path);
-  
-  if (!dir) return lines;
-  
-  if (path === '' || path === '~') {
-    lines.push('~/');
+export function generateTree(path: string = ''): string[] {
+  const normalizedPath = resolvePath(path);
+
+  function buildTree(currentPath: string, prefix: string, isRoot: boolean): string[] {
+    const lines: string[] = [];
+    const dir = getFileAtPath(currentPath, '');
+
+    if (!dir) return lines;
+
+    if (isRoot) {
+      lines.push('~/');
+    }
+
+    if (dir.type === 'directory' && dir.children) {
+      const entries = Object.values(dir.children);
+      entries.forEach((entry, index) => {
+        const isLastEntry = index === entries.length - 1;
+        const connector = isLastEntry ? '└── ' : '├── ';
+        const displayName = entry.type === 'directory' ? `${entry.name}/` : entry.name;
+
+        lines.push(`${prefix}${connector}${displayName}`);
+
+        if (entry.type === 'directory' && entry.children) {
+          const newPrefix = prefix + (isLastEntry ? '    ' : '│   ');
+          const subPath = currentPath ? `${currentPath}/${entry.name}` : entry.name;
+          lines.push(...buildTree(subPath, newPrefix, false));
+        }
+      });
+    }
+
+    return lines;
   }
-  
-  if (dir.type === 'directory' && dir.children) {
-    const entries = Object.values(dir.children);
-    entries.forEach((entry, index) => {
-      const isLastEntry = index === entries.length - 1;
-      const connector = isLastEntry ? '└── ' : '├── ';
-      const displayName = entry.type === 'directory' ? `${entry.name}/` : entry.name;
-      
-      lines.push(`${prefix}${connector}${displayName}`);
-      
-      if (entry.type === 'directory' && entry.children) {
-        const newPrefix = prefix + (isLastEntry ? '    ' : '│   ');
-        const subPath = path ? `${path}/${entry.name}` : entry.name;
-        const subLines = generateTree(subPath, newPrefix, isLastEntry);
-        lines.push(...subLines.slice(1)); // Skip the first line (directory name)
-      }
-    });
-  }
-  
-  return lines;
+
+  return buildTree(normalizedPath, '', normalizedPath === '');
 }

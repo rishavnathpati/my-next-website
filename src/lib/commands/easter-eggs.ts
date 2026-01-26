@@ -18,7 +18,7 @@ const sudoCommand: Command = {
       console.log('Okay.');
     } else {
       console.error('Permission denied');
-      console.log('Nice try though! 😉');
+      console.log('Nice try though.');
     }
   }
 };
@@ -66,7 +66,7 @@ const coffeeCommand: Command = {
     console.log('      \\_________/');
     console.log('        \\_____/');
     console.log('');
-    console.success('Coffee ready! ☕ Enjoy!');
+    console.success('Coffee ready. Enjoy.');
   }
 };
 
@@ -77,7 +77,7 @@ const konamiCommand: Command = {
   usage: 'konami',
   category: 'easteregg',
   execute: (args, console) => {
-    console.log('↑ ↑ ↓ ↓ ← → ← → B A');
+    console.log('Up Up Down Down Left Right Left Right B A');
     console.log('');
     console.log('30 LIVES ADDED!');
     console.success('Cheat code activated!');

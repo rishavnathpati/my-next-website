@@ -17,7 +17,7 @@ export const portfolioItems: PortfolioItem[] = [
   {
     slug: 'convai-integration',
     title: 'Convai Unity Speech Stack',
-    description: 'AI NPC speech + behaviour system that powers Convai demos and partner projects.',
+    description: 'AI NPC speech + behavior system that powers Convai demos and partner projects.',
     imageUrl: '/portfolio/games/convai-integration.jpg',
     tags: ['Unity', 'C#', 'AI NPCs', 'gRPC', 'Speech', 'Quest 3'],
     detailsUrl: '/portfolio/convai-integration',
@@ -27,7 +27,7 @@ export const portfolioItems: PortfolioItem[] = [
     highlights: [
       'Implemented streaming speech + safety fallback layers so conversations never drop mid-session.',
       'Built prompt/memory tooling and a conversation debugger that designers can run directly in the editor.',
-      'Cut Quest 3 round-trip latency by 22% through buffering tweaks, caching, and smarter network scheduling.'
+      'Reduced Quest 3 round-trip latency through buffering tweaks, caching, and smarter network scheduling.'
     ]
   },
   {
@@ -42,8 +42,8 @@ export const portfolioItems: PortfolioItem[] = [
     isHighlighted: true,
     highlights: [
       'Combines gaze, proximity, and head-nod cues so NPCs react before the player even speaks.',
-      'Captured MR playtests every Friday to see how the cast felt in the headset and to tune behaviours fast.',
-      'Automated transcript tagging with a CLI so designers can flag awkward beats without a headphones-on meeting.'
+      'Captured MR playtests to see how the cast felt in the headset and tune behavior quickly.',
+      'Automated transcript tagging with a CLI so designers can flag awkward beats without a long sync meeting.'
     ]
   },
   {
@@ -58,9 +58,9 @@ export const portfolioItems: PortfolioItem[] = [
     date: '2023-04-15',
     isHighlighted: true,
     highlights: [
-      'Stabilized MediaPipe Hands output with Kalman filters to keep cursors steady at 30+ FPS on consumer webcams.',
+      'Stabilized MediaPipe Hands output with Kalman filters to keep cursors steady on consumer webcams.',
       'Mapped gestures to PySide controls so windows, sliders, and menus can be manipulated with a single hand.',
-      'Bundled a calibration CLI to re-train thresholds for different lighting setups in under two minutes.'
+      'Bundled a calibration CLI to retune thresholds for different lighting setups quickly.'
     ]
   },
   {
@@ -76,8 +76,8 @@ export const portfolioItems: PortfolioItem[] = [
     isHighlighted: true,
     highlights: [
       'Built a custom FMOD analyser so beat events drive physics, VFX, and UI without frame drift.',
-      'Kept the game under 50 MB and 60 FPS on low-end Android hardware with aggressive pooling.',
-      'Shipped a lightweight level-authoring tool that turns any MP3 into a playable layout in minutes.'
+      'Kept the build compact and performance stable on low-end Android hardware with aggressive pooling.',
+      'Shipped a lightweight level-authoring tool that turns any MP3 into a playable layout quickly.'
     ]
   },
   {

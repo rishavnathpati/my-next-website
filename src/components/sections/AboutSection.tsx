@@ -7,7 +7,7 @@ function CompetencyItem({ competency }: { competency: Competency }) {
   return (
     <li className="group transition-transform hover:translate-x-1">
       <div className="flex items-start gap-2 group-hover:bg-primary/5 p-2 rounded-lg transition-colors">
-        <span className="text-primary group-hover:scale-110 transition-transform">•</span>
+        <span className="text-primary group-hover:scale-110 transition-transform">-</span>
         <span className="group-hover:text-primary transition-colors">{competency.text}</span>
       </div>
     </li>

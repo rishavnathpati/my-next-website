@@ -54,7 +54,7 @@ const ConsoleInput = forwardRef<
   return (
     <form onSubmit={handleSubmit} className="flex border-t border-border">
       <div className="flex items-center px-2 py-1 text-xs">
-        <span className="text-green-400 font-bold mr-1">➜</span>
+        <span className="text-green-400 font-bold mr-1">&gt;</span>
         <span className="text-blue-400 font-semibold mr-2">{TERMINAL_PATH}</span>
         <span className="text-primary mr-1">$</span>
       </div>

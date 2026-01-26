@@ -166,7 +166,7 @@ const historyCommand: Command = {
     });
     
     console.log('');
-    console.log('Use ↑/↓ arrow keys to navigate history');
+    console.log('Use Up/Down arrow keys to navigate history');
   }
 };
 

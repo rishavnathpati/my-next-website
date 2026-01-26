@@ -1,6 +1,6 @@
 'use client';
 
-import { Terminal, Heart, Coffee } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -8,15 +8,11 @@ export function Footer() {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground font-mono">
           <Terminal size={14} className="text-primary" />
-          <span>echo &quot;Made with</span>
-          <Heart size={14} className="text-red-500 animate-pulse" />
-          <span>and</span>
-          <Coffee size={14} className="text-amber-500" />
-          <span>in India&quot;</span>
+          <span>echo &quot;Built in India&quot;</span>
         </div>
         <div className="mt-2 text-xs text-muted-foreground/60 font-mono">
           <span className="text-primary">&gt; </span>
-          <span className="typing-animation">Feel free to fork, star, or contribute!</span>
+          <span className="typing-animation">Source available on GitHub.</span>
         </div>
         <div className="mt-4 text-sm text-muted-foreground font-mono">
           © Copyright Rishav Nath Pati

@@ -37,9 +37,9 @@ function SkillsSectionComponent() {
             {/* Description */}
             <AnimatedDescription>
               <p className="text-foreground leading-relaxed mb-10 font-mono">
-                Most of my toolkit lives inside Unity: speech integrations, AI-driven behaviour trees, VR interaction systems,
-                and the networking glue that keeps them stable. I care about fast iteration without wrecking maintainability,
-                profiling early so Quest builds stay smooth, and shipping editor tools so the rest of the team can tweak content without me hovering.
+                Most of my toolkit sits inside Unity: speech integration, AI behavior trees, VR interaction systems,
+                and the networking layers that keep them reliable. I focus on fast iteration without sacrificing maintainability,
+                profiling early so Quest builds stay smooth, and shipping editor tools so teams can tune content independently.
               </p>
             </AnimatedDescription>
 

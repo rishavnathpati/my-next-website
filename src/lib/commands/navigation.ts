@@ -17,6 +17,8 @@ const scrollToSection = (sectionId: string) => {
   return false;
 };
 
+const formatPath = (path: string) => (path ? `~/${path}` : '~');
+
 // CD command for navigating between directories AND sections
 const cdCommand: Command = {
   name: 'cd',
@@ -26,50 +28,38 @@ const cdCommand: Command = {
   execute: (args, console) => {
     // If no args, show current location and available directories
     if (args.length === 0) {
-      const dirs = listDirectory(currentDirectory);
+      const dirs = listDirectory('');
       const dirNames = dirs.filter(d => d.type === 'directory').map(d => d.name);
       
-      console.log(`Current directory: ~/${currentDirectory}`);
+      console.log(`Current directory: ${formatPath(currentDirectory)}`);
       console.log('');
       console.log('Available directories:');
       dirNames.forEach(name => console.log(`  ${name}/`));
       
       if (currentDirectory === '') {
         console.log('');
-        console.log('💡 Tip: Use "cd about" to explore my background');
+        console.log('Tip: Use "cd about" to explore my background');
       }
       return;
     }
 
-    let targetPath = args[0];
-    
-    // Handle going to home
-    if (targetPath === '~' || targetPath === '/') {
-      setCurrentDirectory('');
-      console.success('Changed directory to ~/');
-      return;
-    }
-    
-    // Remove trailing slash
-    if (targetPath.endsWith('/')) {
-      targetPath = targetPath.slice(0, -1);
-    }
+    const targetPath = args[0];
     
     // Try to resolve as a file system path first
-    const resolvedPath = resolvePath(targetPath, currentDirectory);
-    const targetDir = getFileAtPath(resolvedPath);
+    const targetDir = getFileAtPath(targetPath);
     
     if (targetDir && targetDir.type === 'directory') {
+      const resolvedPath = resolvePath(targetPath, currentDirectory);
       setCurrentDirectory(resolvedPath);
-      console.success(`Changed directory to ~/${resolvedPath || ''}`);
+      console.success(`Changed directory to ${formatPath(resolvedPath)}`);
       
       // Show what's in the directory
-      const contents = listDirectory(resolvedPath);
+      const contents = listDirectory('');
       if (contents.length > 0) {
         console.log('');
         console.log('Contents:');
         contents.forEach(item => {
-          const icon = item.type === 'directory' ? '📁' : '📄';
+          const icon = item.type === 'directory' ? '[dir]' : '[file]';
           const name = item.type === 'directory' ? `${item.name}/` : item.name;
           console.log(`  ${icon} ${name}`);
         });
@@ -111,14 +101,12 @@ const lsCommand: Command = {
   execute: (args, console) => {
     // Check for flags
     const hasLongFormat = args.includes('-l') || args.includes('-la') || args.includes('-al');
-    const hasAll = args.includes('-a') || args.includes('-la') || args.includes('-al');
     
     // Get path (filter out flags)
     const pathArgs = args.filter(arg => !arg.startsWith('-'));
-    const path = pathArgs.length > 0 ? pathArgs[0] : currentDirectory;
-    
-    const resolvedPath = resolvePath(path, currentDirectory);
-    const targetDir = getFileAtPath(resolvedPath);
+    const path = pathArgs.length > 0 ? pathArgs[0] : '';
+
+    const targetDir = getFileAtPath(path);
     
     if (!targetDir) {
       console.error(`ls: cannot access '${path}': No such file or directory`);
@@ -131,7 +119,7 @@ const lsCommand: Command = {
       return;
     }
     
-    const contents = listDirectory(resolvedPath);
+    const contents = listDirectory(path);
     
     if (contents.length === 0) {
       console.log('(empty directory)');
@@ -146,9 +134,9 @@ const lsCommand: Command = {
         const size = item.size ? item.size.toString().padStart(6) : '   N/A';
         const modified = item.modified || 'Jan 15';
         const name = item.type === 'directory' ? `${item.name}/` : item.name;
-        const color = item.type === 'directory' ? '📁' : '📄';
-        
-        console.log(`${permissions}  ${size}  ${modified}  ${color} ${name}`);
+        const type = item.type === 'directory' ? '[dir]' : '[file]';
+
+        console.log(`${permissions}  ${size}  ${modified}  ${type} ${name}`);
       });
     } else {
       // Simple format - show in columns
@@ -157,25 +145,26 @@ const lsCommand: Command = {
       
       // Show directories first
       dirs.forEach(dir => {
-        console.log(`📁 ${dir.name}/`);
+        console.log(`[dir] ${dir.name}/`);
       });
       
       // Then files
       files.forEach(file => {
         const ext = file.name.split('.').pop() || '';
-        let icon = '📄';
-        if (ext === 'md') icon = '📝';
-        else if (ext === 'json') icon = '📋';
-        else if (ext === 'txt') icon = '📄';
-        
+        let icon = '[file]';
+        if (ext === 'md') icon = '[md]';
+        else if (ext === 'json') icon = '[json]';
+        else if (ext === 'txt') icon = '[txt]';
+
         console.log(`${icon} ${file.name}`);
       });
     }
     
     // Show helpful hint for root directory
-    if (resolvedPath === '' || resolvedPath === '~') {
+    const resolvedPath = resolvePath(path, currentDirectory);
+    if (resolvedPath === '') {
       console.log('');
-      console.log('💡 Tip: Use "cd [directory]" to explore or "cat [file]" to read files');
+      console.log('Tip: Use "cd [directory]" to explore or "cat [file]" to read files');
     }
   }
 };
@@ -187,8 +176,7 @@ const pwdCommand: Command = {
   usage: 'pwd',
   category: 'navigation',
   execute: (args, console) => {
-    const path = currentDirectory === '' ? '~' : `~/${currentDirectory}`;
-    console.log(path);
+    console.log(formatPath(currentDirectory));
   }
 };
 

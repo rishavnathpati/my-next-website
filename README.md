@@ -2,7 +2,7 @@
 
 A modern, interactive portfolio website built with Next.js 15, showcasing game development, interactive media, and machine learning projects. Features an interactive terminal interface, animated sections, and a comprehensive blog system.
 
-## 🚀 Features
+## Features
 
 - **Interactive Terminal**: Built-in terminal emulator with custom commands
 - **Animated Sections**: Smooth animations using Framer Motion
@@ -13,7 +13,7 @@ A modern, interactive portfolio website built with Next.js 15, showcasing game d
 - **Dark Theme**: Fixed dark theme with custom CSS variables
 - **Accessibility**: WCAG compliant with proper ARIA labels and keyboard navigation
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **Framework**: Next.js 15 (App Router)
 - **Language**: TypeScript
@@ -24,12 +24,12 @@ A modern, interactive portfolio website built with Next.js 15, showcasing game d
 - **Fonts**: Geist Sans & Mono
 - **Icons**: Lucide React
 
-## 📋 Prerequisites
+## Prerequisites
 
 - Node.js 18.0 or higher
-- npm, yarn, pnpm, or bun
+- npm
 
-## 🔧 Installation
+## Installation
 
 1. **Clone the repository**
    ```bash
@@ -40,12 +40,6 @@ A modern, interactive portfolio website built with Next.js 15, showcasing game d
 2. **Install dependencies**
    ```bash
    npm install
-   # or
-   yarn install
-   # or
-   pnpm install
-   # or
-   bun install
    ```
 
 3. **Set up environment variables**
@@ -62,7 +56,7 @@ A modern, interactive portfolio website built with Next.js 15, showcasing game d
 5. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 src/
@@ -79,16 +73,15 @@ src/
 └── hooks/                 # Custom React hooks
 ```
 
-## 🎯 Available Scripts
+## Available Scripts
 
 - `npm run dev` - Start development server
-- `npm run build` - Build for production (includes sitemap generation)
+- `npm run build` - Build for production
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
-- `npm run sitemap` - Generate sitemap.xml
 - `npm run build:analyze` - Analyze bundle size
 
-## 🖥️ Terminal Commands
+## Terminal Commands
 
 The website includes an interactive terminal with the following commands:
 
@@ -101,7 +94,7 @@ The website includes an interactive terminal with the following commands:
 - `terminal` - Open full-screen terminal
 - `clear` - Clear terminal output
 
-## 📝 Content Management
+## Content Management
 
 ### Adding Blog Posts
 
@@ -124,7 +117,7 @@ The website includes an interactive terminal with the following commands:
 2. Add your project with the required fields
 3. Add corresponding images to `public/portfolio/`
 
-## 🚀 Deployment
+## Deployment
 
 ### Vercel (Recommended)
 
@@ -140,7 +133,7 @@ The website includes an interactive terminal with the following commands:
 3. Set up environment variables
 4. Start the production server: `npm run start`
 
-## 🔧 Configuration
+## Configuration
 
 ### Site Metadata
 
@@ -151,7 +144,7 @@ Update `src/lib/config/metadata.ts` with your information:
 
 ### Sitemap Generation
 
-Before deploying, update the `SITE_URL` in `scripts/generate-sitemap.mjs` with your actual domain.
+Sitemap and robots files are generated via `src/app/sitemap.ts` and `src/app/robots.ts`. Set `NEXT_PUBLIC_SITE_URL` to your production domain for correct absolute URLs.
 
 ### Personal Information
 
@@ -162,7 +155,7 @@ Update the data files in `src/lib/data/` with your personal information:
 - `portfolio.ts` - Portfolio projects
 - `contact.ts` - Contact information
 
-## 🎨 Customization
+## Customization
 
 ### Theme Colors
 
@@ -179,14 +172,14 @@ Add new commands by:
 2. Implementing the command interface
 3. Registering it in `src/lib/commands/registry.ts`
 
-## 📊 Performance
+## Performance
 
 - **Lighthouse Score**: 90+ across all metrics
 - **Image Optimization**: Automatic WebP/AVIF conversion
 - **Code Splitting**: Dynamic imports for non-critical components
 - **Caching**: Aggressive caching for static assets
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repository
 2. Create a feature branch
@@ -194,10 +187,10 @@ Add new commands by:
 4. Run tests and linting
 5. Submit a pull request
 
-## 📄 License
+## License
 
 This project is open source and available under the [MIT License](LICENSE).
 
-## 🙋‍♂️ Support
+## Support
 
 If you have questions or need help with setup, please open an issue in the repository.

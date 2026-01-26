@@ -1,5 +1,5 @@
 import { Command, registerCommand } from '@/lib/commands/index';
-import { getFileAtPath, getFileContent, currentDirectory } from '@/lib/filesystem';
+import { getFileAtPath, getFileContent } from '@/lib/filesystem';
 
 // Cat command for displaying information
 const catCommand: Command = {
@@ -54,12 +54,12 @@ const whoamiCommand: Command = {
   execute: (args, console) => {
     console.log('$ whoami');
     console.log('');
-    console.log('I\'m Rishav – I build interactive worlds, AI-driven NPCs,');
-    console.log('and VR experiences in Unity.');
+    console.log('I\'m Rishav. I build AI-driven NPCs, speech systems,');
+    console.log('and VR interaction systems in Unity.');
     console.log('');
-    console.log('💼 Currently: Interactive Media Developer @ Convai');
-    console.log('🎮 Focus: AI NPCs, speech systems, VR');
-    console.log('📍 Based in Kalyani, West Bengal, India');
+    console.log('Currently: Interactive Media Developer @ Convai');
+    console.log('Focus: AI NPCs, speech systems, VR');
+    console.log('Based in Kalyani, West Bengal, India');
     console.log('');
     console.log('Type "cat about/profile.md" to learn more');
     console.log('Type "help" to see all available commands');

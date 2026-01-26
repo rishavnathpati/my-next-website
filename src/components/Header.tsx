@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useCallback, memo } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useMobileNav } from '@/hooks/useMobileNav';
 import { useConsole } from '@/components/ui/console-provider';
 import { Console } from '@/components/ui/console';
@@ -16,15 +16,15 @@ import { Sparkles, ArrowUpRight } from 'lucide-react';
 const startHereCommands = [
   {
     command: 'cat featured/START_HERE.txt',
-    hint: 'Quick intro to the best work'
+    hint: 'Quick intro to featured work'
   },
   {
     command: 'cat featured/current-work.md',
-    hint: 'See what I am building this week'
+    hint: 'See current focus'
   },
   {
     command: 'cat featured/best-projects.json',
-    hint: 'Skim the four flagship projects'
+    hint: 'Skim selected projects'
   }
 ];
 
@@ -58,38 +58,32 @@ const StartHereSuggestions = memo(function StartHereSuggestionsComponent({ onRun
 export function Header() {
   const { open: isMobileNavOpen, toggle: toggleMobileNav, close: closeMobileNav } = useMobileNav();
   const pathname = usePathname();
+  const router = useRouter();
   const { log, success, executeCommand } = useConsole();
   const { playNavigationSound } = useNavigationSound();
   
-  // Use our custom hooks
-  const { activeSection } = useActiveSectionObserver(navItems);
+  const { activeSection } = useActiveSectionObserver();
 
-  // Ref for the first navigation link to manage focus
   const firstNavLinkRef = useRef<HTMLAnchorElement>(null);
   
-  // Handle focus trap and keyboard navigation in mobile menu
   useEffect(() => {
     if (isMobileNavOpen) {
-      // Set focus to the first navigation link when menu opens
       const timer = setTimeout(() => {
         if (firstNavLinkRef.current) {
           firstNavLinkRef.current.focus();
         }
       }, 150);
 
-      // Handle escape key and focus trap
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
           e.preventDefault();
           closeMobileNav();
-          // Return focus to the mobile nav toggle button
           const toggleButton = document.querySelector('[aria-expanded="false"]') as HTMLButtonElement;
           if (toggleButton) {
             toggleButton.focus();
           }
         }
         
-        // Simple focus trap
         if (e.key === 'Tab') {
           const focusableElements = document.querySelectorAll(
             '#header button, #header a, #header input, #header [tabindex]:not([tabindex="-1"])'
@@ -107,10 +101,8 @@ export function Header() {
         }
       };
 
-      // Add event listeners
       document.addEventListener('keydown', handleKeyDown);
 
-      // Cleanup
       return () => {
         document.removeEventListener('keydown', handleKeyDown);
         clearTimeout(timer);
@@ -119,34 +111,25 @@ export function Header() {
   }, [isMobileNavOpen, closeMobileNav]);
 
   const handleLinkClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string, command: string) => {
-    // Close mobile nav if open
     if (isMobileNavOpen) {
       closeMobileNav();
       log('Minimizing terminal');
     }
 
-    // Console feedback
     success(`Executing: ${command}`);
     playNavigationSound();
 
-    // Handle different navigation types
     if (href.startsWith('#')) {
-      // Hash link navigation
       if (pathname !== '/') {
-        // Redirect to home page with hash
         e.preventDefault();
         log('Redirecting to home directory');
-        window.location.href = '/' + href;
+        router.push('/' + href);
       } else {
-        // On home page, let default behavior handle smooth scrolling
-        // The intersection observer will update the active section
       }
     } else {
-      // Page navigation - Next.js will handle the route change
-      // The useActiveSectionObserver will automatically clear activeSection
       log(`Navigating to ${href}`);
     }
-  }, [isMobileNavOpen, closeMobileNav, log, success, playNavigationSound, pathname]);
+  }, [isMobileNavOpen, closeMobileNav, log, success, playNavigationSound, pathname, router]);
 
   return (
     <>
@@ -170,7 +153,6 @@ export function Header() {
             firstNavLinkRef={firstNavLinkRef}
           />
           
-          {/* Render Console component here, pushed to the bottom */}
           <div className="mt-auto">
             <Console />
             <StartHereSuggestions onRun={executeCommand} />

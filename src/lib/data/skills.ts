@@ -1,7 +1,7 @@
 export interface Skill {
   name: string;
   level?: number;  // 1-5 for proficiency level
-  icon?: string;   // For custom icons or emoji representations
+  icon?: string;   // For custom icon identifiers
   description?: string;  // Skill description for tooltips
   xp?: number;     // Experience points (percentage to next level)
 }
@@ -22,7 +22,6 @@ export const skillCategories: SkillCategory[] = [
       { 
         name: 'Unity 3D/2D/AR/VR',
         level: 3,
-        icon: '🎮',
         description: 'Expert in Unity game engine, including 2D/3D development, AR/VR, and custom tooling',
         xp: 60
       },
@@ -35,7 +34,6 @@ export const skillCategories: SkillCategory[] = [
       { 
         name: 'Java',
         level: 3,
-        icon: '☕',
         description: 'Java programming with focus on application development',
         xp: 55
       },
@@ -67,28 +65,24 @@ export const skillCategories: SkillCategory[] = [
       { 
         name: 'Python',
         level: 3,
-        icon: '🐍',
         description: 'Python programming for AI/ML applications and data science',
         xp: 55
       },
       { 
         name: 'Machine Learning / Deep Learning',
         level: 2,
-        icon: '🤖',
         description: 'Machine learning and deep learning concepts and applications',
         xp: 35
       },
       { 
         name: 'TensorFlow',
         level: 2,
-        icon: '🧠',
         description: 'Machine learning framework for AI development',
         xp: 35
       },
       { 
         name: 'OpenCV',
         level: 3,
-        icon: '👁️',
         description: 'Computer vision and image processing',
         xp: 70
       },
@@ -102,14 +96,12 @@ export const skillCategories: SkillCategory[] = [
       { 
         name: 'Git',
         level: 3,
-        icon: '🔄',
         description: 'Version control and collaboration workflows',
         xp: 50
       },
       { 
         name: 'React',
         level: 4,
-        icon: '⚛️',
         description: 'Component-based UI development with React ecosystem',
         xp: 85
       },
@@ -147,14 +139,12 @@ export const skillCategories: SkillCategory[] = [
       { 
         name: 'AR Foundation',
         level: 4,
-        icon: '📱',
         description: 'Cross-platform AR development with Unity',
         xp: 80
       },
       { 
         name: 'XR Toolkit',
         level: 4,
-        icon: '🥽',
         description: 'Virtual and mixed reality development tools',
         xp: 75
       },

@@ -34,14 +34,14 @@ const ActionButton = memo(function ActionButton({
 });
 
 const heroFocusLines = [
-  "I'm building AI NPCs that can actually talk",
-  "I'm wiring speech systems into Unity",
-  "I'm making VR characters feel real",
-  "I'm shipping tools other devs can reuse"
+  "Conversational NPC systems in Unity",
+  "Streaming speech and TTS for XR",
+  "VR character interaction for Quest-class hardware",
+  "Unity editor tooling for fast iteration"
 ];
 
 const featuredDirectoryPreview = [
-  '├── featured/    ⭐ START HERE',
+  '├── featured/    START_HERE',
   '├── portfolio/',
   '├── about/',
   '├── experience/',
@@ -226,7 +226,7 @@ function HeroSectionComponent() {
                         key={file}
                         className="flex items-center justify-between rounded-md border border-border/50 px-3 py-2"
                       >
-                        <span className="text-primary/80">{index === 0 ? '⭐' : '•'}</span>
+                        <span className="text-primary/80">{index === 0 ? '*' : '-'}</span>
                         <span className="flex-1 pl-2">{file}</span>
                         <span className="text-muted-foreground text-xs">cat featured/{file}</span>
                       </li>

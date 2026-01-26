@@ -9,12 +9,12 @@ export interface ContactInfo {
 export const contactInfo: ContactInfo[] = [
   {
     icon: MessageSquare,
-    text: "Let's create something amazing together!",
+    text: "Work inquiries: patirishavnath@gmail.com",
     isPrimary: true
   },
   {
     icon: Laptop,
-    text: "Open for: Game Dev, XR, AR/VR, AI Integration, Interactive Media"
+    text: "Work: Unity game development, XR/AR/VR, conversational AI integration, interactive media"
   },
   {
     icon: Phone,
@@ -26,6 +26,6 @@ export const contactInfo: ContactInfo[] = [
   },
   {
     icon: Send,
-    text: "Response Time: < 24 hours"
+    text: "Typical response time: within 24 hours"
   }
 ];

@@ -15,7 +15,6 @@ const CHEAT_CODES = {
     name: 'Debug Mode',
     effect: 'Console Visibility'
   }
-  // Removed Unity cheat code since we're using forced dark theme now
 };
 
 export function KonamiCode() {
@@ -29,7 +28,7 @@ export function KonamiCode() {
 
     // Create achievement popup
     const message = document.createElement('div');
-    message.textContent = '🎮 Achievement: Konami!';
+    message.textContent = 'Achievement unlocked: Konami';
     message.style.cssText = `
       position: fixed;
       top: 50%;
