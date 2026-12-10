@@ -24,7 +24,7 @@ export default function OpenGraphImage() {
       >
         <div style={{ fontSize: 34 }}>{site.name}</div>
         <div style={{ fontSize: 56, lineHeight: 1.2, letterSpacing: '-0.02em' }}>{about.headline}</div>
-        <div style={{ fontSize: 28, color: '#5d5b56' }}>{site.role}</div>
+        <div style={{ fontSize: 28, color: '#5d5b56' }}>{site.focus}</div>
       </div>
     ),
     size,

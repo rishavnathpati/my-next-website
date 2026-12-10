@@ -22,7 +22,7 @@ export const experience: ExperienceItem[] = [
     location: 'San Jose, California',
     period: 'July 2022 – Present',
     description: [
-      'Built and maintained the Unity client stack for conversational AI, including streaming speech, fallback TTS, and guardrails.',
+      "Built and maintained much of Convai's Unity SDK for talking game characters: real-time voice over WebRTC, interruption and turn-taking, group conversations, and transcripts.",
       'Designed prompt and memory workflows to keep character behavior consistent across sessions.',
       'Integrated gRPC services and instrumented them for latency, errors, and reliability.',
       'Built editor tooling and debugging UIs so designers and QA can iterate on their own.',
