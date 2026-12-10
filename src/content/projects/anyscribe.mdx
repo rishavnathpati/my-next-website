@@ -1,0 +1,65 @@
+---
+title: "Anyscribe"
+summary: "A fork of the macOS dictation app Dictate Anywhere, to which I added a cloud transcription mode, local LLM cleanup of transcripts, and a small real-time backend."
+year: 2026
+group: "Apps and tools"
+kind: "macOS app and backend"
+status: "Unfinished prototype"
+stack: ["Swift", "SwiftUI", "Python", "FastAPI", "WebSockets", "Deepgram API", "MLX"]
+image: "/images/anyscribe/cover.jpg"
+imageAlt: "A finger presses a key beside a desktop microphone, beneath a text field containing two rows of dashes and a blue cursor."
+---
+
+In push-to-talk dictation, the words most likely to go missing are the last ones. When I let go of the hotkey, the audio for them is still on its way to the transcription service, so the app has to choose between waiting for those words and typing what it already has.
+
+Anyscribe began as Dictate Anywhere, Hooman Askari's MIT-licensed macOS app where you hold a hotkey, speak, and the text is typed into whatever app has focus. I added an online mode that streams audio to Deepgram through a small Python server, so the API key never ships inside the app, and a cleanup pass by a small model on the Mac. It runs only on my machine, against the server on localhost. I built it with AI coding agents.
+
+## The end of a sentence arrives last
+
+Deepgram's streaming API sends each stretch of speech twice: an interim guess while I'm talking, then a final version once it has settled. When I release the key, the app sends its remaining audio and a commit message. My server turns that into Deepgram's `Finalize` message, which asks Deepgram to settle whatever audio it still holds. The final text for my last few words exists only after that round trip.
+
+My first version waited for it. After the commit, the app waited for the server to end the session, with a two-second ceiling. The server in turn waits for the next thing Deepgram sends after `Finalize`, then for 150 ms of quiet, gives up after 1.5 seconds in total, and only then passes the results on to the app.
+
+I ran the real server on my Mac with a scripted stand-in for Deepgram that answers `Finalize` after a delay I choose. Each row is the time from the app's commit to the server's end-of-session message, over five runs:
+
+```text
+Finalize answered after    0 ms:    152 to    153 ms
+Finalize answered after  100 ms:    254 to    255 ms
+Finalize answered after  300 ms:    452 to    455 ms
+Finalize answered after  600 ms:    753 to    755 ms
+Finalize answered after 1000 ms:   1153 to   1156 ms
+Finalize answered after  silent:   1501 to   1503 ms
+```
+
+The server adds about 150 ms to whatever Deepgram takes. With a two-second ceiling the app got the last words whenever Deepgram answered within about 1.35 seconds, and every dictation paid for the whole round trip between my finger leaving the key and the text appearing. The delays on the left are inputs I picked.
+
+## Trading the last words for speed
+
+That wait is a budget I spend on every dictation, including the ones where the final text would change nothing. So in a later pass I cut it from two seconds to 650 ms, and let the app stop waiting as soon as a final transcript or the end of the session arrives.
+
+A shorter wait means the final sometimes arrives too late, and that makes the fallback I already had matter more. When the wait ends, the app holds up to four versions of the transcript: the text in the end-of-session message, the last final, the last interim, and what the overlay was showing when the key came up. It keeps the longest. Length is a crude judge, since a long interim guess can beat a shorter, corrected final. Still, if an interim for the last words reached the app before the wait ended, those words survive.
+
+With the other fixed pauses before the paste trimmed as well, the worst case between releasing the key and pasting went from about 2.3 seconds to about 0.8, before cleanup.
+
+The table shows the new budget is tighter than 650 ms sounds. The server's quiet period uses 150 ms of it, so the final for the last words makes it back only if Deepgram answers within about 500 ms.
+
+## The 650 ms wait often ends at once
+
+The early exit has a flaw. The flag that says "a final has arrived" is set by any final transcript in the session, and nothing clears it between the start of a dictation and the commit. Deepgram marks a stretch of speech final whenever it settles one, including while I'm still talking. So in any dictation long enough to contain one settled stretch, the flag is already set when the key comes up. The wait ends on its first check, and the app closes the connection before the answer to `Finalize` arrives.
+
+I replayed the app's stop logic in Python against the real server, with a stand-in that settles "I wanted to test" early and answers `Finalize` in 300 ms:
+
+```text
+flag as written (sticky): waited    0 ms, inserted: 'I wanted to test the online mode'
+flag reset at commit    : waited  466 ms, inserted: 'I wanted to test the online mode before lunch'
+```
+
+As written, the app drops every word after the last interim, which is the case the wait exists for. A short phrase with no settled stretch still gets to wait up to 650 ms for the answer. The fix is small: clear the flag when the commit is sent, or count only finals that arrive after it. The sticky flag is still in the code.
+
+## Cleanup can drop a word too
+
+The cleanup pass on the Mac has the opposite risk, since a model that small can add words or answer the transcript instead of tidying it. Its reply is sanitized before it is pasted, and one sanitizer rule, which collapses a word repeated back to back, turns "She had had enough" into "She had enough".
+
+## No real Deepgram numbers yet
+
+None of these numbers come from the real Deepgram. They describe my server's waiting rules with no network in between, and the stop logic was replayed in Python, not run in the Mac app. What I still don't know is how long Deepgram takes to answer `Finalize` in practice.

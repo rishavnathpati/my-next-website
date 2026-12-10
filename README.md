@@ -1,196 +1,133 @@
-# Portfolio Website - Rishav Nath Pati
+# rishavnathpati: personal site
 
-A modern, interactive portfolio website built with Next.js 15, showcasing game development, interactive media, and machine learning projects. Features an interactive terminal interface, animated sections, and a comprehensive blog system.
+Portfolio and blog. Next.js 15 (App Router), TypeScript, Tailwind CSS 4, MDX. Every page is
+static; it deploys to Vercel on push to `main`.
 
-## Features
-
-- **Interactive Terminal**: Built-in terminal emulator with custom commands
-- **Animated Sections**: Smooth animations using Framer Motion
-- **Blog System**: MDX-powered blog with syntax highlighting
-- **Portfolio Showcase**: Dynamic portfolio with categorized projects
-- **Responsive Design**: Mobile-first approach with desktop sidebar
-- **Performance Optimized**: Next.js 15 with App Router, image optimization, and caching
-- **Dark Theme**: Fixed dark theme with custom CSS variables
-- **Accessibility**: WCAG compliant with proper ARIA labels and keyboard navigation
-
-## Tech Stack
-
-- **Framework**: Next.js 15 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS 4
-- **UI Components**: shadcn/ui
-- **Content**: MDX with gray-matter
-- **Animations**: Framer Motion
-- **Fonts**: Geist Sans & Mono
-- **Icons**: Lucide React
-
-## Prerequisites
-
-- Node.js 18.0 or higher
-- npm
-
-## Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd my-website
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables**
-   Create a `.env.local` file in the root directory:
-   ```env
-   NEXT_PUBLIC_SITE_URL=http://localhost:3000
-   ```
-
-4. **Run the development server**
-   ```bash
-   npm run dev
-   ```
-
-5. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
-
-## Project Structure
-
-```
-src/
-├── app/                    # Next.js App Router pages
-├── components/             # React components
-│   ├── ui/                # shadcn/ui components
-│   ├── sections/          # Page sections
-│   └── easter-eggs/       # Interactive elements
-├── lib/                   # Utilities and business logic
-│   ├── commands/          # Terminal command system
-│   ├── data/              # Static data files
-│   └── config/            # Configuration files
-├── content/               # MDX blog posts
-└── hooks/                 # Custom React hooks
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # production build, also type-checks
+npm run lint
 ```
 
-## Available Scripts
+## Writing a blog post
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
-- `npm run build:analyze` - Analyze bundle size
+Add a file to `src/content/blog/` (create the folder if it is not there). The file name is the URL:
+`my-post.mdx` becomes `/blog/my-post`. While there are no posts, the Blog link, the Writing section on the
+home page, the RSS link and `/blog` itself are hidden; they come back with the first post.
 
-## Terminal Commands
+```mdx
+---
+title: 'Post title'
+date: '2026-12-10'
+excerpt: 'One or two sentences. Shown in the post list, the RSS feed and link previews.'
+image: '/images/my-post/cover.jpg'
+imageAlt: 'What the cover shows.'
+---
 
-The website includes an interactive terminal with the following commands:
+Markdown goes here. Code fences are syntax highlighted.
+```
 
-- `help` - Show available commands
-- `about` - Display about information
-- `skills` - List technical skills
-- `projects` - Browse portfolio projects
-- `blog` - View recent blog posts
-- `contact` - Get contact information
-- `terminal` - Open full-screen terminal
-- `clear` - Clear terminal output
+`title`, `date` and `excerpt` are required and the build fails without them. `image` is the cover
+(see below); it is optional, but a post without one is listed on `/blog` with no picture. Reading time is
+worked out from the text. Posts are listed newest first and appear in `/feed.xml` and the sitemap
+without further steps.
 
-## Content Management
+## Adding a project
 
-### Adding Blog Posts
+Add a file to `src/content/projects/`. The file name is the URL: `my-tool.mdx` becomes
+`/projects/my-tool`.
 
-1. Create a new `.mdx` file in `src/content/blogs/`
-2. Add frontmatter with required fields:
-   ```yaml
-   ---
-   title: "Your Post Title"
-   date: "2024-01-01"
-   excerpt: "Brief description of your post"
-   tags: ["tag1", "tag2"]
-   imageUrl: "/blog/thumbnails/your-image.png"
-   readTimeMinutes: 5
-   ---
-   ```
+```mdx
+---
+title: 'My tool'
+summary: 'One sentence. Shown in the project list and at the top of the page.'
+year: 2026
+group: 'Apps and tools'
+kind: 'Web app'
+status: 'Prototype'
+stack: ['TypeScript', 'React']
+url: 'https://example.com'
+repo: 'https://github.com/me/my-tool'
+featured: true
+image: '/images/my-tool/cover.jpg'
+imageAlt: 'What the cover shows.'
+---
 
-### Adding Portfolio Items
+The write-up goes here, in Markdown.
+```
 
-1. Edit `src/lib/data/portfolio.ts`
-2. Add your project with the required fields
-3. Add corresponding images to `public/portfolio/`
+`title`, `summary`, `year` and `group` are required. `group` is the heading the project is listed
+under on `/projects`; the order of the groups is set in `src/app/projects/page.tsx`. `featured`
+puts the project on the home page as an illustrated card, so a featured project needs a cover:
+the build fails if it has none.
 
-## Deployment
+A project with a write-up gets its own page. One without (frontmatter only) is listed and its
+title links to `url`, or to `repo` if there is no `url`.
 
-### Vercel (Recommended)
+## Covers
 
-1. Push your code to GitHub
-2. Connect your repository to Vercel
-3. Set environment variables in Vercel dashboard
-4. Deploy automatically on push
+A cover is a line drawing in black ink on a pure white background, 1536×1024 pixels (3:2), saved as
+`public/images/<slug>/cover.jpg`. One accent color is fine; the existing ones use blue. It must be
+a drawing and not a photo or a screenshot: the site blends the white away so the lines sit on the
+page, and in dark mode it inverts the drawing. Let the drawing fill most of the frame.
 
-### Other Platforms
+A cover appears at the top of its page, on cards, beside the pointer in the project and post
+lists, and in link previews. `imageAlt` is required whenever `image` is set.
 
-1. Build the project: `npm run build`
-2. Upload the `.next` folder and other required files
-3. Set up environment variables
-4. Start the production server: `npm run start`
+## Images and components
 
-## Configuration
+Put images in `public/images/<slug>/` and use ordinary Markdown: `![Alt text](/images/my-tool/screen.jpg)`.
+Screenshots can be any size. They are shown wider than the text.
 
-### Site Metadata
+Four components work in any post or project without an import:
 
-Update `src/lib/config/metadata.ts` with your information:
-- Site title and description
-- OpenGraph settings
-- Twitter card configuration
+```mdx
+<Figure
+  src="/images/my-tool/screen.jpg"
+  alt="What the screenshot shows, for someone who cannot see it."
+  caption="One line under the image that says what to look at."
+/>
 
-### Sitemap Generation
+<Note type="warning">A short aside. `type` is info (the default), warning or success.</Note>
 
-Sitemap and robots files are generated via `src/app/sitemap.ts` and `src/app/robots.ts`. Set `NEXT_PUBLIC_SITE_URL` to your production domain for correct absolute URLs.
+<Steps>
+<Step>
+### First step
+</Step>
+<Step>
+### Second step
+</Step>
+</Steps>
 
-### Personal Information
+<Shots>
+![First phone screenshot](/images/my-game/one.png)
+![Second phone screenshot](/images/my-game/two.png)
+</Shots>
+```
 
-Update the data files in `src/lib/data/` with your personal information:
-- `about.ts` - About section content
-- `experience.ts` - Work experience
-- `skills.ts` - Technical skills
-- `portfolio.ts` - Portfolio projects
-- `contact.ts` - Contact information
+`<Figure>` is a screenshot with a caption. Its size is read from the file when the site builds, so
+the file has to exist. `<Shots>` lays tall phone screenshots out in a row.
 
-## Customization
+A write-up with three or more `##` headings gets a contents list beside it on wide screens.
 
-### Theme Colors
+## Editing everything else
 
-Colors are defined in `tailwind.config.ts` and use CSS variables in `src/app/globals.css`. The theme is currently fixed to dark mode.
+Page text lives in `src/lib/data/`:
 
-### Animations
+| File | What it holds |
+| --- | --- |
+| `site.ts` | Name, role, focus, email, location, time zone, profile links |
+| `about.ts` | Home page headline and the About paragraphs |
+| `experience.ts` | Jobs and education. The first line of each job is its summary on the home page |
+| `skills.ts` | Skills list on the About page |
+| `services.ts` | Services, process steps and questions on the Hire page |
 
-Custom animations are defined in the Tailwind config and can be extended for new interactive elements.
+Colors, type sizes, the page grid and the motion are in `src/app/globals.css`; the fonts (Inter
+Tight and IBM Plex Mono) are loaded in `src/app/layout.tsx`. Light and dark follow the visitor's
+system setting, and visitors who ask their system for reduced motion get none.
 
-### Terminal Commands
+## Site URL
 
-Add new commands by:
-1. Creating a new file in `src/lib/commands/`
-2. Implementing the command interface
-3. Registering it in `src/lib/commands/registry.ts`
-
-## Performance
-
-- **Lighthouse Score**: 90+ across all metrics
-- **Image Optimization**: Automatic WebP/AVIF conversion
-- **Code Splitting**: Dynamic imports for non-critical components
-- **Caching**: Aggressive caching for static assets
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Run tests and linting
-5. Submit a pull request
-
-## License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## Support
-
-If you have questions or need help with setup, please open an issue in the repository.
+Canonical URLs, the sitemap and the feed use `NEXT_PUBLIC_SITE_URL` when it is set, and otherwise
+the Vercel production domain. Set it in the Vercel project settings after adding a custom domain.

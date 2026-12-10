@@ -1,0 +1,45 @@
+---
+title: "Hand-gesture mouse control"
+summary: "A small Python webcam app that turns four hand shapes into pointer moves, clicks, and drags, and whose perfect test score dropped to about one in two on the hands it detected in other people's photos."
+year: 2023
+group: "Machine learning"
+kind: "Python app"
+stack: ["Python", "OpenCV", "MediaPipe", "TensorFlow Lite", "pynput"]
+repo: "https://github.com/rishavnathpati/Realtime-Hand-Gesture-Controlled-GUI"
+image: "/images/hand-gesture-gui/cover.jpg"
+imageAlt: "A hand marked with joint dots and fine lines pinches its thumb and index finger together, with a dotted line leading to a slider with a blue handle."
+---
+
+The training notebook for this project ends on a perfect score: 349 held-out hand poses, 349 labeled correctly. Years later I ran the same model on 22 photos of other people's hands, plus two crops of them. When it found a hand, it named the shape correctly 6 times out of 12.
+
+The project is a small Python app I worked on from 2021 to 2023. It drives the mouse from four hand shapes seen by the webcam: an open palm moves the pointer, the OK sign drags, a pinch double-clicks, and a fist lets go of the button and also sends Cmd+Q. The recognition pipeline comes from Kazuhito Takahashi's [hand-gesture-recognition-using-mediapipe](https://github.com/Kazuhito00/hand-gesture-recognition-using-mediapipe). I adapted its classifier and notebooks to my gestures and wired them to the mouse and keyboard.
+
+## The classifier never sees a pixel
+
+An image classifier trained on webcam frames would have to cope with every background and light it meets. This app avoids that with MediaPipe Hands, which finds the hand and returns 21 landmarks: the wrist and four points along each finger. The classifier only ever sees those points.
+
+Before classification, every point is made relative to the wrist, the 21 (x, y) pairs are flattened into 42 numbers, and all of them are divided by the largest one. That removes where the hand is in the frame and how big it is. What's left is mostly shape, and a tiny network of about 1,100 weights can separate four shapes. It was trained on 1,046 of the 1,395 poses I recorded, and it runs on every frame.
+
+<Figure src="/images/hand-gesture-gui/fist.jpg" alt="A fist held sideways against a plaster wall, with the hand's joints and bones drawn over it and the label Right:Close." caption="The drawn skeleton is all the classifier gets. The wall, the sleeve, and the skin never reach it. Photo: Gió Đông, public domain, via Wikimedia Commons." />
+
+## One fifth of the way per frame
+
+Landmarks wobble even when the hand doesn't move. To see how much, I ran the app with still photos in place of the webcam and a recorder in place of the mouse and keyboard. Fed one open-palm photo 20 times, the raw target (the point halfway between the thumb tip and the index tip) wandered between 318 and 334 pixels across and 579 and 590 down.
+
+So on each frame the cursor moves one fifth of the way from where it is toward the target. A single bad reading moves it a fifth as far, and a target that holds still pulls it in over a few frames. The price is lag: after 10 frames it has covered 89% of a move, and with no display attached the app ran at about 9 to 15 frames per second on the full-size 1280-pixel photos, so a long move takes about a second to settle.
+
+## A perfect score that doesn't travel
+
+Two things in the code explain the gap. The first is the test set. The app logs one row per frame while a number key is held down, so the dataset is made of runs of nearly identical frames. The notebook then splits it 75/25 at random by row, so a test pose usually has a near-twin a frame away in the training set. The score mostly measures memory of those sessions.
+
+<Figure src="/images/hand-gesture-gui/confusion.jpg" alt="A four-by-four confusion matrix with 98, 99, 76, and 76 on the diagonal and zeros everywhere else." caption="Every off-diagonal cell is zero in the notebook's saved confusion matrix for Pointer, Drag, Click, and Close. Those 349 test poses were split off the same recordings the model trained on." />
+
+The second is rotation. The normalization removes position and size but not angle. If the recordings never covered an angle, a hand held at it produces 42 numbers the network has never seen, and it still has to pick one of four labels, because the app takes the top score with no threshold. The three photos it called Click were all hands at strong tilts (a fist, a flat hand, and an open palm), and it was 0.998 to 1.000 sure each time.
+
+The full count: at the app's default detection confidence of 0.8, MediaPipe found a hand in 12 of the 24 inputs. Of those, 6 got the right label, 5 got a wrong one, and 1 was right only on the first frame: a near-tie between Pointer and Drag that tracking nudged over to Drag on every frame after. None of the close-up pinches was detected, so I have no correct Click example. The app sends Cmd+Q on every frame a right fist is in view, so holding one for 20 frames sent the quit shortcut 20 times.
+
+## Where the model stops
+
+Detection missed half the inputs, and the classifier got about half of the rest wrong. I tested all of this on still photos and one clip, not on a live camera.
+
+I'd like to know how much of the gap would close if the landmarks were rotated to a fixed wrist-to-knuckle direction before classifying and the test held out whole recording sessions. I haven't tried either.

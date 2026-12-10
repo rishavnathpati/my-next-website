@@ -1,80 +1,40 @@
-import { Suspense } from "react";
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
-import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { TailwindIndicator } from "@/components/tailwind-indicator";
-import { Toaster } from "@/components/ui/toaster";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { KonamiCode } from "@/components/easter-eggs/KonamiCode";
-import { SkipLink } from "@/components/SkipLink";
-import { FloatingActions } from "@/components/FloatingActions";
-import { ConsoleProvider } from "@/components/ui/console-provider";
-import { siteMetadata, viewport as siteViewport } from "@/lib/config/metadata";
-import { TerminalModalContainer } from '@/components/ui/terminal-modal-container';
+import type { ReactNode } from 'react';
+import type { Viewport } from 'next';
+import { IBM_Plex_Mono, Inter_Tight } from 'next/font/google';
+import './globals.css';
+import { Footer } from '@/components/Footer';
+import { Header } from '@/components/Header';
+import { Preview } from '@/components/Preview';
+import { Reveal } from '@/components/Reveal';
+import { siteMetadata } from '@/lib/config/metadata';
 
-const fontSans = GeistSans;
-const fontMono = GeistMono;
+const sans = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tight' });
+const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-plex-mono' });
 
 export const metadata = siteMetadata;
-export const viewport = siteViewport;
 
-import { PageSkeleton } from "@/components/PageSkeleton";
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f4f3ef' },
+    { media: '(prefers-color-scheme: dark)', color: '#141413' },
+  ],
+};
 
-function LoadingFallback() {
-  return <PageSkeleton />;
-}
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html 
-      lang="en" 
-      className={`${fontSans.variable} ${fontMono.variable}`} 
-      suppressHydrationWarning
-    >
-      <head />
-      <body className="font-sans bg-background text-foreground">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-          forcedTheme="dark"
-          disableTransitionOnChange
-        >
-          <Suspense fallback={<LoadingFallback />}>
-              <ConsoleProvider>
-                <SkipLink />
-
-                <Header />
-
-                <FloatingActions />
-
-                <main 
-                  id="main" 
-                  className="lg:ml-[300px] relative z-[2] min-h-[100dvh]" 
-                  tabIndex={-1}
-                >
-                  {children}
-                  <Footer />
-                </main>
-
-                <TerminalModalContainer />
-
-                <Toaster />
-                
-                {process.env.NODE_ENV === 'development' && (
-                  <TailwindIndicator />
-                )}
-
-                <KonamiCode />
-              </ConsoleProvider>
-          </Suspense>
-        </ThemeProvider>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main" className="wrap">
+          {children}
+        </main>
+        <Footer />
+        <Reveal />
+        <Preview />
       </body>
     </html>
   );

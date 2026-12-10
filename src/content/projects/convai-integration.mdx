@@ -1,0 +1,57 @@
+---
+title: "Convai Unity SDK"
+summary: "How I kept a character on a phone speaker from taking its own echo for the player and cutting itself off. I've worked on Convai's Unity SDK since 2022."
+year: 2022
+group: "Conversational AI and XR"
+kind: "Unity SDK"
+stack: ["Unity", "C#", "WebRTC", "LiveKit", "Silero VAD", "WebGL", "Meta Quest"]
+featured: true
+image: "/images/convai-integration/cover.jpg"
+imageAlt: "A line leads from a microphone through a blue waveform and two circles to a cloaked game character with an empty speech bubble."
+---
+
+On a phone in hands-free mode the microphone stays open, so a character's voice leaves the speaker and comes straight back in. When I added on-device speech detection to Convai's Unity SDK, 64 ms of that echo was enough for it to decide the player was talking. Even with echo cancellation switched on, the character cut itself off on its first words.
+
+The SDK is the package Unity developers use to give a character a spoken conversation. When the player talks, Convai's service runs speech recognition, a language model, and text to speech. The reply streams back as a voice with lip sync and actions. Convai's Unity SDK has been on the Unity Asset Store since April 2023, and it's free. I've worked on it since July 2022, on a small team. I wrote part of the older SDK, which ran on gRPC, and most of the one that replaced it.
+
+## From gRPC to one WebRTC package
+
+The older SDK talked to Convai over gRPC through Grpc.Core, a C# wrapper around a native library, so every platform and architecture needed its own compiled binary. The macOS one didn't fit universal builds and was blocked by Gatekeeper, iOS needed a separate install step, and a WebGL build couldn't load it at all. The browser had its own SDK, a separate download that didn't run in the Unity Editor.
+
+The SDK that replaced it runs over HTTPS and LiveKit WebRTC. It shipped as 4.0.0 in March 2026, and the current release is 5.0.0, from November 2026. One package covers Windows, macOS, Linux, Android, iOS, Meta Quest, and WebGL, with LiveKit's native library in native builds and a JavaScript bridge in the browser. I built the original WebGL integration and most of the C# transport behind it.
+
+For 5.0 I built the SDK side of group conversations, a preview on Windows desktop in which two to four characters talk among themselves while the player listens and joins with push-to-talk. I also rebuilt the transcript API and replaced the old editor window with Convai Home. The MCP integration and most of the editor tools that let AI coding agents work with the SDK are mine as well.
+
+## A detector on the device hears the character as well as the player
+
+In hands-free mode the player can interrupt a character by speaking. In the gRPC SDK I made a character stop talking when the player pressed the talk key. In the current one I made an interrupted voice fade to silence over 120 ms by default instead of cutting off abruptly. The SDK suppresses any audio still arriving for that reply and tells lip sync about the interruption, so the mouth settles with the voice.
+
+On native platforms the microphone audio goes through WebRTC's audio processing module, which LiveKit's Unity SDK drives. The module does echo cancellation, noise suppression, and automatic gain control.
+
+By default the service decides when the player has started speaking. A native build can also turn on Silero, a small voice activity model that runs on the device through Unity's Inference Engine, so it doesn't wait on a network round trip. That detector runs only while a character is replying, and it hears the microphone after the processing module. On a device speaker the microphone hears the character as well as the player, so echo cancellation has to take the character's voice back out before the detector listens. Echo cancellation is off unless a developer turns it on. A WebGL build has no on-device detector, and the browser keeps its own microphone processing, so there the service always decides.
+
+## The canceller isn't ready until it has heard some playback
+
+The first version of the detector confirmed speech after 64 ms. Automatic gain control ran on the echo-cancelled audio it listened to, and the echo canceller counted as ready once it had processed a frame. An echo canceller adapts only while there is sound to cancel, so a processed frame of silence says nothing about whether it's ready. Right after capture starts it hasn't heard the character yet, and even later a little echo gets through at the start of each sentence. Gain control made it worse: while the player was quiet it raised the gain and amplified the leftover echo into the detector, and 64 ms of that was enough to confirm speech.
+
+I changed it so the canceller counts as ready only after it has processed 1.5 seconds of audible playback since capture last started. This warm-up restarts whenever capture does, including when the app returns from the background. The SDK can't measure how much echo the canceller has removed, so counting audible playback is only an estimate of when it's ready. I took gain control off the echo-cancelled path. Because a little echo still leaks at the start of each sentence, the detector ignores the first 400 ms after the character becomes audible.
+
+The detector works in two stages. After about 32 ms of speech it raises a candidate, which only lowers the character's volume. With echo cancellation on, even that waits until the canceller is ready. After about 192 ms, three times the old 64 ms, it confirms the speech. A confirmation interrupts the character only when echo cancellation is on and the canceller is ready. Otherwise only the service can interrupt, though with echo cancellation off a candidate still lowers the volume.
+
+Echo of the character's first reply had also been reaching the service, which heard it as the player. While echo cancellation is on but the canceller isn't ready, a native build replaces the microphone audio it sends with silence of the same length whenever playback is audible or was in the last 300 ms. The frames keep their timing, and the detector still gets the real audio.
+
+These changes shipped in 4.6.1 in September 2026, and all of the timings above are unchanged in 5.0. In 5.0 I made noise suppression and gain control settings of their own, next to echo cancellation. Noise suppression is on by default, with or without echo cancellation. Gain control is off by default, so echo-cancelled audio still runs without it. A developer can turn it on, and then it applies to echo-cancelled audio too.
+
+## Interruption got slower, and each device still has to be checked
+
+All of this makes interruption slower and stricter than what I started with. With echo cancellation on, the device can't interrupt until the canceller is ready. Until then, anything the player says while playback is audible, or within 300 ms after it, reaches the service as silence.
+
+Echo depends on the physical speaker and microphone, so each target device has to be checked. For that check I added a summary to the debug log. When a reply ends, the summary gives how many candidates the detector raised, whether the canceller was ready, and how long after the character became audible the first candidate and the first confirmed speech came. The test is to let the character talk through the speaker while the player stays silent. Any candidate then is the detector reacting to something other than the player, and a correct run reports zero.
+
+## Push-to-talk release waits until the last audio is sent
+
+With push-to-talk, releasing the key closed the microphone while the last audio frames were still in flight, so speech recognition could miss the end of a sentence. In 4.4.1 I made release keep the microphone and recognition open for a tail of one second by default while the final transcript came in.
+
+A timer can't tell whether the final audio was sent. Since 4.6.1, release on native platforms flushes the partial last frame, waits for the native audio layer to confirm that the last samples reached its sender, and only then tells the service the turn is over. Each release now ends with one of three results: committed, empty, or failed. In 5.0 I fixed two cases. A release could time out while it waited for its result, and a release that came after the service had already ended the turn cut off the reply.
+
+The browser's media sender can't report that its audio has drained, so a WebGL build keeps the tail, one second by default.

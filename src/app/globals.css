@@ -1,436 +1,1263 @@
- @import "tailwindcss";
-
- @custom-variant dark (&:is(.dark *));
-
- /* Respect user's motion preferences */
- @media (prefers-reduced-motion: reduce) {
-
-   *,
-   ::before,
-   ::after {
-     animation-duration: 0.01ms !important;
-     animation-iteration-count: 1 !important;
-     transition-duration: 0.01ms !important;
-     scroll-behavior: auto !important;
-   }
- }
-
- @keyframes scanline {
-   0% {
-     transform: translateY(-100%);
-   }
-
-   100% {
-     transform: translateY(100%);
-   }
- }
-
- /* Game-style keyboard shortcut styles */
- kbd {
-   font-family: ui-monospace, monospace;
-   background: rgba(0, 255, 255, 0.1);
-   border: 1px solid rgba(0, 255, 255, 0.2);
-   border-bottom: 3px solid rgba(0, 255, 255, 0.2);
-   border-radius: 3px;
-   padding: 2px 6px;
-   text-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
-   position: relative;
-   overflow: hidden;
- }
-
- /* Enhanced arrow animations */
- @keyframes arrow-float-bounce {
-   0%, 100% {
-     transform: translate3d(0, 0, 0);
-     opacity: 0.9;
-   }
-   50% {
-     transform: translate3d(0, 10px, 0);
-     opacity: 1;
-   }
- }
-
- /* Combined animation class for the arrow */
- .animate-arrow-enhanced {
-   animation: arrow-float-bounce 2.5s ease-in-out infinite;
-   will-change: transform;
-   transform: translateZ(0);
- }
-
- /* Center-anchored ripple that maintains perfect alignment with the arrow */
- .ripple-center {
-   position: absolute;
-   top: 50%;
-   left: 50%;
-   transform: translate(-50%, -50%) scale(0.5);
-   transform-origin: center center;
-   will-change: transform, opacity;
-   backface-visibility: hidden;
-   pointer-events: none;
- }
-
- /* Optimized ripple animations with better performance */
- @keyframes ripple-optimized {
-   0% {
-     transform: translate(-50%, -50%) scale(0.5);
-     opacity: 0;
-   }
-   10% {
-     transform: translate(-50%, -50%) scale(0.6);
-     opacity: 0.8;
-   }
-   30% {
-     transform: translate(-50%, -50%) scale(1.0);
-     opacity: 0.6;
-   }
-   60% {
-     transform: translate(-50%, -50%) scale(1.4);
-     opacity: 0.3;
-   }
-   90% {
-     transform: translate(-50%, -50%) scale(1.8);
-     opacity: 0.1;
-   }
-   100% {
-     transform: translate(-50%, -50%) scale(2.0);
-     opacity: 0;
-   }
- }
- 
- .animate-ripple-optimized {
-   animation: ripple-optimized 2.5s ease-out infinite;
-   will-change: transform, opacity;
-   backface-visibility: hidden;
- }
- 
- .animate-ripple-optimized-delayed {
-   animation: ripple-optimized 2.5s ease-out infinite;
-   animation-delay: 0.3s;
-   will-change: transform, opacity;
-   backface-visibility: hidden;
- }
- 
- kbd::after {
-   content: '';
-   position: absolute;
-   top: 0;
-   left: 0;
-   right: 0;
-   height: 1px;
-   background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
-   animation: scanline 2s linear infinite;
- }
-
- /* Disable browser default active state for nav links */
- .nav-link:active {
-   opacity: 1;
-   transform: none;
- }
+@import "tailwindcss";
 
 :root {
-  --radius: 0.5rem;
-  --background: 0.1 0 0;
-  --foreground: 0.95 0 0;
-  --card: 0.15 0 0;
-  --card-foreground: 0.95 0 0;
-  --popover: 0.15 0 0;
-  --popover-foreground: 0.95 0 0;
-  --primary: 0.75 0.15 200;
-  --primary-foreground: 0.1 0 0;
-  --secondary: 0.2 0 0;
-  --secondary-foreground: 0.95 0 0;
-  --muted: 0.2 0 0;
-  --muted-foreground: 0.75 0 0;
-  --accent: 0.2 0 0;
-  --accent-foreground: 0.95 0 0;
-  --destructive: 0.7 0.2 25;
-  --destructive-foreground: 0.95 0 0;
-  --border: 0.3 0 0;
-  --input: 0.2 0 0;
-  --ring: 0.75 0.15 200;
-  --chart-1: 0.65 0.2 250;
-  --chart-2: 0.75 0.15 180;
-  --chart-3: 0.75 0.18 80;
-  --chart-4: 0.7 0.25 300;
-  --chart-5: 0.7 0.25 20;
-  --sidebar: 0.15 0 0;
-  --sidebar-foreground: 0.95 0 0;
-  --sidebar-primary: 0.75 0.15 200;
-  --sidebar-primary-foreground: 0.95 0 0;
-  --sidebar-accent: 0.2 0 0;
-  --sidebar-accent-foreground: 0.95 0 0;
-  --sidebar-border: 0.3 0 0;
-  --sidebar-ring: 0.75 0.15 200;
+  --bg: #f4f3ef;
+  --raised: #fbfaf7;
+  --ink: #161614;
+  --ink-2: #3a3935;
+  --muted: #5d5b56;
+  --rule: #d9d6cf;
+  --row: #ebe9e3;
+  --accent: #1a4fb4;
+
+  --sans: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* One grid for every page: a label column, a gutter, and the content column. */
+  --label: clamp(10rem, 15vw, 13rem);
+  --gut: clamp(1.5rem, 3.2vw, 3.5rem);
+  --pad: clamp(1.25rem, 4vw, 3.5rem);
+  /* Longest comfortable line of running text. Images and tables may run wider. */
+  --measure: 45rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
- @tailwind base;
- @tailwind components;
- @tailwind utilities;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --raised: #1c1c1a;
+    --ink: #ecebe6;
+    --ink-2: #c9c7c0;
+    --muted: #a19e97;
+    --rule: #2e2d2a;
+    --row: #1f1f1d;
+    --accent: #8fb5ff;
+  }
+}
 
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Keeps anchors and focused elements clear of the sticky header. */
+    scroll-padding-top: 6rem;
+  }
 
-  @layer base {
-    * {
-      border-color: oklch(var(--border));
-    }
- 
-   html {
-     scroll-padding-top: 80px;
-     height: 100%;
-   }
- 
-   body {
-     background-color: oklch(var(--background));
-     color: oklch(var(--foreground));
-     font-family: var(--font-geist-sans), sans-serif;
-     min-height: 100vh;
-     min-height: 100dvh; /* Use dynamic viewport height for mobile */
-     overflow-x: hidden;
-     height: 100%;
-     line-height: 1.65;
-    }
- 
-   /* Style links except navigation links */
-   a:not(.nav-link) {
-     color: oklch(var(--primary));
-     text-underline-offset: 4px;
-     text-decoration: none;
-    }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* A column as tall as the window, so the footer of a short page sits at the bottom. */
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
 
-    a:not(.nav-link):hover {
-     color: oklch(var(--primary) / 0.8);
-     text-decoration: underline;
-    }
-   
-   /* Improved focus styles for better accessibility */
-   :focus-visible {
-     outline: none;
-     box-shadow:
-       0 0 0 2px oklch(var(--primary)),
-       0 0 0 4px oklch(var(--background));
-    }
-   
-   /* Ensure buttons have proper focus styles */
-   button:focus-visible {
-     outline: none;
-     box-shadow:
-       0 0 0 2px oklch(var(--primary)),
-       0 0 0 4px oklch(var(--background));
-    }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 
-   /* Mobile touch target improvements */
-   @media (max-width: 768px) {
-     /* Ensure minimum 44px touch targets for interactive elements */
-     button,
-     a[role="button"],
-     .interactive,
-     input[type="button"],
-     input[type="submit"],
-     .nav-link,
-     .social-link {
-       min-height: 48px;
-       min-width: 48px;
-       display: flex;
-       align-items: center;
-       justify-content: center;
-      }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
 
-     /* Specific adjustments for navigation links */
-     .nav-link {
-       padding: 1rem;
-       min-height: 52px; /* Larger for better mobile UX */
-       font-size: 16px; /* Prevent zoom on iOS */
-     }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
 
-     /* Social links in profile card */
-     .social-links a {
-       min-height: 48px;
-       min-width: 48px;
-       padding: 0.75rem;
-     }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
 
-     /* Button improvements */
-     .btn-sm {
-       min-height: 48px;
-       padding: 0.75rem 1rem;
-       font-size: 16px; /* Prevent zoom on iOS */
-     }
+  a {
+    transition:
+      color 150ms,
+      text-decoration-color 150ms;
+  }
+}
 
-     /* Icon buttons */
-     button[aria-label] {
-       min-height: 48px;
-       min-width: 48px;
-       padding: 0.75rem;
-     }
+/* ---------- Page frame ---------- */
 
-     /* Add safe area padding for devices with notches */
-     body {
-       padding-top: env(safe-area-inset-top);
-       padding-bottom: env(safe-area-inset-bottom);
-     }
+.wrap {
+  max-width: 100rem;
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
 
-     /* Improve tap targets for blog/portfolio cards */
-     .grid > * {
-       margin-bottom: 1rem;
-     }
+.skip-link {
+  position: absolute;
+  left: var(--pad);
+  top: -4rem;
+  z-index: 20;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--bg);
+}
 
-     /* Prevent viewport zoom on small text inputs */
-     input, textarea, select {
-       font-size: 16px !important;
-     }
+.skip-link:focus {
+  top: 0.75rem;
+}
 
-     /* Ensure content is not cut off on small screens */
-     @media (max-height: 600px) {
-       .min-h-screen {
-         min-height: auto !important;
-         padding-top: 2rem;
-         padding-bottom: 2rem;
-       }
-     }
-   }
- }
+.mono {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
 
- /* Code block styles */
- pre {
-   overflow-x: auto;
-   padding: 0 !important;
-   margin: 1.5rem 0 !important;
-   /* Use theme variables for background and border */
-   background-color: oklch(var(--card)) !important;
-   /* Or rgba(0,0,0,0.2) if preferred */
-   border: 1px solid oklch(var(--border)) !important;
-   border-radius: 0.5rem !important;
- }
+.muted {
+  color: var(--muted);
+}
 
- pre>code {
-   display: grid;
-   min-width: 100%;
-   font-size: 0.9rem !important;
-   line-height: 1.6 !important;
-   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
-   padding: 1rem !important;
-   background-color: transparent !important;
- }
+/* Links in running text: ink with a quiet underline, blue on hover. */
+.link,
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
 
- pre code .line {
-   padding: 0 1rem;
-   border-left: 2px solid transparent;
-   min-height: 1.6rem;
-   display: inline-block;
-   width: 100%;
- }
+.link:hover,
+.prose a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
 
- pre code .line.highlighted {
-   background-color: rgba(200, 200, 255, 0.1);
-   border-left: 2px solid #3b82f6;
- }
+/* An arrow after a link's text, which moves a little when the link is hovered. */
+.arr {
+  display: inline-block;
+  transition: translate 300ms var(--ease);
+}
 
- pre code .word {
-   background-color: rgba(200, 200, 255, 0.15);
-   padding: 0.25rem;
-   border-radius: 0.25rem;
- }
+a:hover > .arr {
+  translate: 0.2em 0;
+}
 
- /* Inline code styling */
- :not(pre)>code {
-   /* Use theme colors */
-   background-color: rgba(0, 0, 0, 0.3) !important;
-   /* Similar to bg-black/30 */
-   color: oklch(var(--primary)) !important;
-   padding: 0.2em 0.4em !important;
-   border-radius: 3px !important;
-   font-size: 0.875em !important;
-   font-weight: 400 !important;
-   word-break: break-word;
- }
+a:hover > .arr.up {
+  translate: 0.12em -0.12em;
+}
 
- /* Language badge */
- pre[data-language]::before {
-   content: attr(data-language);
-   display: block;
-   position: relative;
-   top: 0;
-   right: 0;
-   color: oklch(var(--muted-foreground));
-   /* Use theme variable */
-   font-size: 0.75rem;
-   font-family: ui-monospace, monospace;
-   text-transform: uppercase;
-   padding: 0.5rem 1rem;
-   border-bottom: 1px solid oklch(var(--border));
-   /* Use theme variable */
- }
+/* On a phone the header is two rows: name and email button, then the navigation. */
+.top {
+  border-bottom: 1px solid var(--rule);
+}
 
- /* Syntax highlighting colors */
- .token.comment,
- .token.prolog,
- .token.doctype,
- .token.cdata {
-   color: #6a9955;
- }
+.top-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2.5rem;
+  padding-block: 0.6rem 0.2rem;
+}
 
- .token.punctuation {
-   color: #d4d4d4;
- }
+.brand {
+  padding-block: 0.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
 
- .token.property,
- .token.tag,
- .token.boolean,
- .token.number,
- .token.constant,
- .token.symbol,
- .token.deleted {
-   color: #b5cea8;
- }
+.nav {
+  display: flex;
+  gap: 1.75rem;
+  order: 1;
+  width: 100%;
+}
 
- .token.selector,
- .token.attr-name,
- .token.string,
- .token.char,
- .token.builtin,
- .token.inserted {
-   color: #ce9178;
- }
+.nav a {
+  padding-block: 0.65rem;
+  color: var(--ink-2);
+}
 
- .token.operator,
- .token.entity,
- .token.url,
- .language-css .token.string,
- .style .token.string {
-   color: #d4d4d4;
- }
+.nav a:hover,
+.nav a[aria-current] {
+  color: var(--ink);
+}
 
- .token.atrule,
- .token.attr-value,
- .token.keyword {
-   color: #569cd6;
- }
+.nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+}
 
- .token.function,
- .token.class-name {
-   color: #dcdcaa;
- }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition:
+    border-color 150ms,
+    background-color 150ms,
+    color 150ms;
+}
 
- .token.regex,
- .token.important,
- .token.variable {
-   color: #d16969;
- }
+.btn:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
 
- /* Update animation classes to work with reduced motion */
- .animate-float {
-   animation: float 3s ease-in-out infinite;
- }
+@media (pointer: coarse) {
+  .btn {
+    min-height: 2.75rem;
+  }
+}
 
- .animate-spin {
-   animation: spin 10s linear infinite;
- }
+@media (min-width: 40rem) {
+  /* One row, which stays put while the page scrolls under it. */
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
 
- .animate-rainbow {
-   animation: rainbow 5s linear infinite;
- }
+  .top-in {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    padding-block: 0.6rem;
+  }
 
- /* Force animations even when reduced motion is enabled */
- .force-animation {
-   animation-duration: inherit !important;
-   transition-duration: inherit !important;
- }
+  .nav {
+    order: 0;
+    width: auto;
+    margin-right: auto;
+  }
+}
+
+@media (min-width: 56rem) {
+  /* The navigation lines up with the content column below it. */
+  .top-in {
+    display: grid;
+    grid-template-columns: var(--label) 1fr auto;
+    gap: var(--gut);
+  }
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  border-top: 1px solid var(--ink);
+  padding-block: 1.25rem 3rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.foot ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.foot :is(p, a) {
+  display: inline-block;
+  padding-block: 0.6rem;
+}
+
+.foot a:hover {
+  color: var(--ink);
+}
+
+/* ---------- Sections ---------- */
+
+main {
+  flex: 1;
+  /* Auto margins would otherwise shrink it to its content inside the body's column. */
+  width: 100%;
+  counter-reset: sec row;
+}
+
+.sec {
+  position: relative;
+  display: grid;
+  gap: 1.5rem var(--gut);
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+
+/* The rule above a section. It is a pseudo-element so that it can be drawn in from the left. */
+.sec::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: left;
+}
+
+.sec:first-child::before {
+  display: none;
+}
+
+/* A page of many short sections, such as the project index, sets them closer together. */
+.sec.tight {
+  padding-block: clamp(2.25rem, 3.6vw, 3.25rem);
+}
+
+/* A numbered label in the margin: "01 Selected work". The number comes from a counter. */
+.sec-h {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sec-h::before {
+  counter-increment: sec;
+  content: counter(sec, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.sec-b {
+  min-width: 0;
+}
+
+/* The contents list beside an article. It shows only where there is a margin column for it. */
+.toc {
+  display: none;
+}
+
+.toc ol {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.toc a {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--accent);
+}
+
+.rail > * + .toc {
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 56rem) {
+  .toc {
+    display: block;
+  }
+}
+
+/* Small label-and-value pairs: "Now", "Based", "Year", "Built with". */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.5rem;
+  align-content: start;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.facts dd {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.intro > .facts {
+  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
+}
+
+@media (min-width: 56rem) {
+  .sec {
+    grid-template-columns: var(--label) minmax(0, 1fr);
+  }
+
+  .sec > :is(.sec-h, .rail, .facts) {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .sec > :is(.sec-b, .intro-main) {
+    grid-area: 1 / 2;
+  }
+
+  /* The label stays in view while its section scrolls past. */
+  .sec > :is(.sec-h, .rail) {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .facts {
+    grid-template-columns: none;
+  }
+
+  .intro > .facts {
+    border: 0;
+    padding-top: 0.6rem;
+  }
+}
+
+/* ---------- Page intro ---------- */
+
+.intro {
+  padding-block: clamp(2.5rem, 7vw, 6.5rem) clamp(3rem, 6vw, 5.5rem);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  padding-block: 0.4rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+.back:hover {
+  color: var(--accent);
+}
+
+.display {
+  font-size: clamp(2.75rem, 9.4vw, 9.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+/* Page titles are longer than a name, so they run a size smaller than the home page's. */
+.display.title {
+  font-size: clamp(2.5rem, 5vw, 4.75rem);
+  letter-spacing: -0.035em;
+}
+
+/* The one-sentence statement under the name on the home page. */
+.pos {
+  margin-top: 1.5rem;
+  max-width: 32em;
+  font-size: clamp(1.3125rem, 2.1vw, 1.9375rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+/* The summary under a page title. */
+.lede {
+  margin-top: 1.5rem;
+  max-width: 36em;
+  color: var(--ink-2);
+  font-size: clamp(1.1875rem, 1.5vw, 1.4375rem);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.body {
+  margin-top: 1.25rem;
+  max-width: 64ch;
+  color: var(--ink-2);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  margin-top: 1.75rem;
+  font-weight: 500;
+}
+
+.links a {
+  display: inline-block;
+  padding-block: 0.4rem;
+}
+
+.intro-art {
+  max-width: 30rem;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 72rem) {
+  /* Title on the left, the cover drawing on the right. */
+  .intro-main.has-art {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--gut);
+    align-items: end;
+  }
+
+  .intro-art {
+    margin-top: 0;
+  }
+}
+
+/* Cover drawings are black ink on white. `.paper` is the sheet and `.ink` blends the
+   drawing's white away, so the lines sit on the sheet like ink on paper. */
+.paper {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--raised);
+}
+
+.ink {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The sheet turns dark, the ink turns light, and the blue stays blue. */
+  .ink {
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: screen;
+  }
+}
+
+/* ---------- Index: rows that share one set of columns ---------- */
+
+.ix {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Column headings. They are hidden on a phone, where each row stacks. */
+.ix-h {
+  display: none;
+}
+
+.ix .row {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* Only between stacked lines on a phone. The columns keep the gap set on `.ix`. */
+  row-gap: 0.3rem;
+  border-bottom: 1px solid var(--rule);
+  padding-block: 1.1rem;
+}
+
+/* The highlight behind a row that links somewhere. */
+.ix .row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -0.75rem;
+  z-index: -1;
+  border-radius: 4px;
+  background: var(--row);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.ix .row:has(.nm a):hover::before {
+  opacity: 1;
+}
+
+/* Row number, from a counter that runs through the whole page. */
+.ix .n {
+  display: none;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+.ix .n::before {
+  counter-increment: row;
+  content: counter(row, decimal-leading-zero);
+}
+
+.ix .nm {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+/* The name's link covers the whole row, so the row is one big target. */
+.ix .nm a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ix .row:hover .nm a {
+  color: var(--accent);
+}
+
+.ix .out {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
+.ix .sub {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.ix .yr,
+.ix .dt {
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+.ix .kd {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.ix .ds {
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.ix .row .st {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.ix .pts {
+  display: grid;
+  gap: 0.4rem;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+
+.ix .pts li::marker {
+  color: var(--muted);
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.more a {
+  display: inline-block;
+  padding-block: 0.4rem;
+  font-weight: 500;
+}
+
+.more p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 48rem) {
+  .ix {
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: 1.5rem;
+  }
+
+  /* The heading row, the list and every row reuse the columns of `.ix`. */
+  .ix > :is(.ix-h, ul),
+  .ix .row {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+
+  .ix-h {
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 0.75rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .ix .row {
+    align-items: baseline;
+  }
+
+  .ix .n {
+    display: block;
+  }
+
+  .ix .st,
+  .ix-h > .st {
+    display: none;
+  }
+
+  .ix.projects {
+    --cols: 2.25rem minmax(0, 1.3fr) 3rem minmax(0, 0.9fr) minmax(0, 2.5fr);
+  }
+
+  .ix.posts {
+    --cols: 8.5rem minmax(0, 1.2fr) minmax(0, 2fr) 4rem;
+  }
+
+  .ix.times {
+    --cols: minmax(0, 13.5rem) minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+@media (min-width: 76rem) {
+  .ix .st,
+  .ix-h > .st {
+    display: block;
+  }
+
+  .ix.projects {
+    --cols: 2.25rem minmax(0, 1.3fr) 3rem minmax(0, 0.9fr) minmax(0, 2.5fr) minmax(0, 1.2fr);
+  }
+}
+
+/* The cover that follows the pointer over an index row. */
+.preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 15;
+  width: 19rem;
+  box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.3);
+  opacity: 0;
+  scale: 0.96;
+  pointer-events: none;
+  /* Its position is not animated: it would fly in from the corner and trail the pointer. */
+  transition:
+    opacity 200ms,
+    scale 200ms var(--ease);
+}
+
+.preview[data-on] {
+  opacity: 1;
+  scale: 1;
+}
+
+.preview img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+/* ---------- Plates: illustrated cards ---------- */
+
+.plates {
+  display: grid;
+  gap: clamp(2.25rem, 3.2vw, 3.5rem) var(--gut);
+  counter-reset: fig;
+}
+
+@media (min-width: 40rem) {
+  .plates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.plate {
+  position: relative;
+}
+
+.plate-art img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: scale 800ms var(--ease);
+}
+
+.plate:hover .plate-art img {
+  scale: 1.05;
+}
+
+.plate-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.plate-meta > :first-child::before {
+  counter-increment: fig;
+  content: "Fig. " counter(fig, decimal-leading-zero);
+}
+
+.plate h3 {
+  margin-top: 0.4rem;
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* The title's link covers the whole card. */
+.plate h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.plate:hover h3 {
+  color: var(--accent);
+}
+
+.plate p:not(.plate-meta) {
+  max-width: 52ch;
+  margin-top: 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Rows of a name and its description: services, questions, contact ---------- */
+
+.offer {
+  border-top: 1px solid var(--ink);
+}
+
+.offer > * {
+  display: grid;
+  gap: 0.25rem var(--gut);
+  border-bottom: 1px solid var(--rule);
+  padding-block: 1.1rem;
+}
+
+@media (min-width: 48rem) {
+  .offer > * {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.offer :is(h3, dt) {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.offer :is(p, dd) {
+  max-width: 62ch;
+  color: var(--ink-2);
+}
+
+.offer .lab {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.mail {
+  color: var(--ink);
+  font-size: clamp(1.375rem, 3.4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.mail:hover {
+  color: var(--accent);
+}
+
+/* ---------- Columns ---------- */
+
+.cols {
+  display: grid;
+  gap: 1.5rem var(--gut);
+  counter-reset: col;
+}
+
+.cols > p {
+  max-width: 34em;
+  color: var(--ink-2);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 48rem) {
+  .cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .cols.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* One column of a set: a heading over a short list or a sentence. */
+.stack {
+  border-top: 1px solid var(--ink);
+  padding-top: 0.9rem;
+}
+
+.stack h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.stack :is(p, ul) {
+  margin-top: 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.stack li {
+  border-top: 1px solid var(--rule);
+  padding-block: 0.45rem;
+}
+
+/* Numbered columns: the steps of a process. */
+.cols.steps > .stack::before {
+  counter-increment: col;
+  content: counter(col, decimal-leading-zero);
+  display: block;
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+/* ---------- Long-form content: blog posts and project write-ups ---------- */
+
+.prose {
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.prose > * {
+  max-width: var(--measure);
+}
+
+/* Screenshots use the full column, wider than the text. */
+.prose > :is(p:has(> img), figure:has(> img), .shots) {
+  max-width: 68rem;
+}
+
+.prose > :is(figure:has(> img), .shots) {
+  margin-block: 2.25em;
+}
+
+.prose figcaption {
+  max-width: var(--measure);
+  margin-top: 0.7rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* Code gets more room than text, on its own or inside numbered steps. */
+.prose > :is([data-rehype-pretty-code-figure], .steps) {
+  max-width: 56rem;
+}
+
+.prose .step > :not([data-rehype-pretty-code-figure]) {
+  max-width: var(--measure);
+}
+
+.prose > * + *,
+.flow > * + * {
+  margin-top: 1.25em;
+}
+
+.prose h2 {
+  margin-top: 2.5em;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.prose h3 {
+  margin-top: 1.75em;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.prose :is(h2, h3) + * {
+  margin-top: 0.7em;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li,
+.prose li > :is(ul, ol),
+.prose li > p + * {
+  margin-top: 0.5em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose blockquote {
+  border-left: 2px solid var(--rule);
+  padding-left: 1em;
+  color: var(--muted);
+}
+
+.prose hr {
+  margin-block: 2.5em;
+  border-color: var(--rule);
+}
+
+/* Screenshots. The height cap keeps a phone screenshot from filling the column. */
+.prose img {
+  width: auto;
+  max-height: 44rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+/* <Shots>: a row of phone screenshots. */
+.prose .shots p {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 15rem));
+  align-items: start;
+  gap: 1rem;
+}
+
+.prose .shots img {
+  width: 100%;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  font-size: 0.9375rem;
+}
+
+.prose :is(th, td) {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5em 1em 0.5em 0;
+  text-align: left;
+}
+
+.prose :not(pre) > code {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--raised);
+  padding: 0.1em 0.3em;
+  font-family: var(--mono);
+  font-size: 0.82em;
+}
+
+.prose pre {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--raised);
+  padding: 1rem 1.2rem;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+/* rehype-pretty-code emits both themes as CSS variables on every token. */
+.prose pre span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .prose pre span {
+    color: var(--shiki-dark);
+  }
+}
+
+/* MDX components: <Note>, <Steps>. */
+.prose .note {
+  border-left: 2px solid var(--accent);
+  padding-left: 1em;
+}
+
+.prose .note > .label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.prose .note > .label + * {
+  margin-top: 0.35em;
+}
+
+.prose .steps {
+  counter-reset: step;
+}
+
+.prose .step {
+  position: relative;
+  padding-left: 2.75rem;
+  counter-increment: step;
+}
+
+.prose .step::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose .step > h3:first-child {
+  margin-top: 0;
+}
+
+/* ---------- Motion ---------- */
+
+/* The dot beside the local time. */
+.live::before {
+  content: "";
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.12em;
+}
+
+/* Screen only: a printed page must not keep anything hidden that was waiting to scroll in. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Two pulses, then it rests. */
+  .live::before {
+    animation: pulse 2.4s ease-in-out 2;
+  }
+
+  /* Words of a page title rise into place, one after another. */
+  .rise {
+    display: inline-block;
+    overflow: visible clip;
+    /* Room for ascenders and descenders, which the clip would otherwise cut off. */
+    margin-block: -0.1em -0.18em;
+    padding-block: 0.1em 0.18em;
+    vertical-align: bottom;
+  }
+
+  .rise > span {
+    display: inline-block;
+    animation: rise 900ms var(--ease) both;
+    animation-delay: calc(var(--i) * 80ms);
+  }
+
+  .intro :is(.back, .pos, .lede, .body, .links, .facts, .intro-art) {
+    animation: fade-up 800ms var(--ease) 300ms both;
+  }
+
+  /* Reveal.tsx marks elements below the fold as waiting, then clears the mark when they
+     scroll into view. Without scripts nothing is ever hidden. */
+  [data-reveal] {
+    transition:
+      opacity 700ms var(--ease),
+      translate 700ms var(--ease);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  [data-reveal="wait"] {
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition: none;
+  }
+
+  /* A section does not fade as a whole: its rule draws across and its label fades in. */
+  .sec[data-reveal="wait"] {
+    opacity: 1;
+    translate: none;
+  }
+
+  .sec::before {
+    transition: scale 1200ms var(--ease);
+  }
+
+  .sec[data-reveal="wait"]::before {
+    scale: 0 1;
+    transition: none;
+  }
+
+  .sec > :is(.sec-h, .rail) {
+    transition:
+      opacity 700ms var(--ease) 150ms,
+      translate 700ms var(--ease) 150ms;
+  }
+
+  .sec[data-reveal="wait"] > :is(.sec-h, .rail) {
+    opacity: 0;
+    translate: 0 1rem;
+    transition: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 115%;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

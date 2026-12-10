@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
+import { site } from '@/lib/data/site';
 
 // NEXT_PUBLIC_SITE_URL wins (set it once a custom domain exists); on Vercel fall back
 // to the project's production domain so canonical, OG and sitemap URLs are never localhost.
@@ -8,52 +9,40 @@ export const siteUrl =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : 'http://localhost:3000');
 
+// Next replaces openGraph and alternates wholesale per route instead of merging them,
+// so every page builds its complete metadata here.
+export function pageMetadata(
+  title: string,
+  description: string,
+  path: string,
+  image?: string,
+  imageAlt?: string,
+): Metadata {
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: path,
+      types: { 'application/rss+xml': '/feed.xml' },
+    },
+    openGraph: {
+      title: `${title} | ${site.name}`,
+      description,
+      url: path,
+      siteName: site.name,
+      // A post or project with a cover uses it; everything else gets the generated card.
+      images: image
+        ? [{ url: image, width: 1536, height: 1024, alt: imageAlt }]
+        : [{ url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: ${site.role}` }],
+      locale: 'en_US',
+      type: 'website',
+    },
+  };
+}
+
+// What every page inherits. Each page adds its own title, description, canonical URL and card.
 export const siteMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Rishav Nath Pati | AI NPCs, Speech & VR in Unity",
-  description: "I build AI-driven NPCs, speech systems, and VR experiences inside Unity. Here are the tools, experiments, and notes behind that work.",
-  // viewport moved to separate export for Next.js 15 compatibility
-  openGraph: {
-    title: 'Rishav Nath Pati | AI NPCs, Speech & VR in Unity',
-    description: 'I build AI-driven NPCs, speech systems, and VR experiences inside Unity. Here are the tools, experiments, and notes behind that work.',
-    url: '/',
-    siteName: 'Rishav Nath Pati Portfolio',
-    images: [
-      {
-        url: '/profile-img.jpg',
-        width: 800,
-        height: 800,
-        alt: 'Rishav Nath Pati',
-      },
-    ],
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Rishav Nath Pati | AI NPCs, Speech & VR in Unity',
-    description: 'I build AI-driven NPCs, speech systems, and VR experiences inside Unity. Here are the tools, experiments, and notes behind that work.',
-    images: ['/profile-img.jpg'],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
-  icons: {
-    icon: '/favicon.ico',
-  },
-};
-
-// Separate viewport export for Next.js 15 compatibility
-export const viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 5,
+  title: { default: `${site.name} | ${site.role}`, template: `%s | ${site.name}` },
+  twitter: { card: 'summary_large_image' },
 };
