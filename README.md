@@ -1,7 +1,36 @@
-# rishavnathpati: personal site
+# Rishav Nath Pati
 
-Portfolio and blog. Next.js 15 (App Router), TypeScript, Tailwind CSS 4, MDX. Every page is
-static; it deploys to Vercel on push to `main`.
+My personal site. I'm a software engineer working mostly in Unity and C#, on real-time
+interaction, voice, and embodied characters. The site holds write-ups of things I've built, my
+work history, and a page for freelance work.
+
+**Live:** [my-website-three-ashen-97.vercel.app](https://my-website-three-ashen-97.vercel.app)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero-dark.webp">
+  <img src="docs/screenshots/hero-light.webp" alt="The home page in a desktop window and on a phone: my name, a short introduction, and the first of the illustrated project cards.">
+</picture>
+
+## What's on it
+
+| Page | What it shows |
+| --- | --- |
+| `/` | Introduction, selected work as illustrated cards, experience, contact |
+| `/projects` | Every project, grouped by kind |
+| `/projects/<slug>` | A write-up: one engineering problem per page, with screenshots and a contents list |
+| `/about` | Background, experience, education, skills |
+| `/hire` | Freelance Unity work: services, how it works, questions |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/pages-dark.webp">
+  <img src="docs/screenshots/pages-light.webp" alt="Two pages side by side: the projects index and the Convai Unity SDK write-up.">
+</picture>
+
+## Stack
+
+Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, and MDX through
+`next-mdx-remote`. Every page is static. Vercel deploys `main` on each push and builds a preview
+for each pull request.
 
 ```bash
 npm install
@@ -10,28 +39,15 @@ npm run build   # production build, also type-checks
 npm run lint
 ```
 
-## Writing a blog post
-
-Add a file to `src/content/blog/` (create the folder if it is not there). The file name is the URL:
-`my-post.mdx` becomes `/blog/my-post`. While there are no posts, the Blog link, the Writing section on the
-home page, the RSS link and `/blog` itself are hidden; they come back with the first post.
-
-```mdx
----
-title: 'Post title'
-date: '2026-12-10'
-excerpt: 'One or two sentences. Shown in the post list, the RSS feed and link previews.'
-image: '/images/my-post/cover.jpg'
-imageAlt: 'What the cover shows.'
----
-
-Markdown goes here. Code fences are syntax highlighted.
+```text
+src/
+  app/                 routes, plus the sitemap, RSS feed and link-preview image
+  components/          layout pieces and the MDX components
+  content/projects/    one .mdx file per project
+  lib/data/            page text: site, about, experience, skills, services
+public/images/<slug>/  covers and screenshots for each project
+docs/screenshots/      the images in this README
 ```
-
-`title`, `date` and `excerpt` are required and the build fails without them. `image` is the cover
-(see below); it is optional, but a post without one is listed on `/blog` with no picture. Reading time is
-worked out from the text. Posts are listed newest first and appear in `/feed.xml` and the sitemap
-without further steps.
 
 ## Adding a project
 
@@ -110,6 +126,29 @@ Four components work in any post or project without an import:
 the file has to exist. `<Shots>` lays tall phone screenshots out in a row.
 
 A write-up with three or more `##` headings gets a contents list beside it on wide screens.
+
+## Writing a blog post
+
+Add a file to `src/content/blog/` (create the folder if it is not there). The file name is the URL:
+`my-post.mdx` becomes `/blog/my-post`. While there are no posts, the Blog link, the Writing section on the
+home page, the RSS link and `/blog` itself are hidden; they come back with the first post.
+
+```mdx
+---
+title: 'Post title'
+date: '2026-12-10'
+excerpt: 'One or two sentences. Shown in the post list, the RSS feed and link previews.'
+image: '/images/my-post/cover.jpg'
+imageAlt: 'What the cover shows.'
+---
+
+Markdown goes here. Code fences are syntax highlighted.
+```
+
+`title`, `date` and `excerpt` are required and the build fails without them. `image` is the cover
+(see Covers); it is optional, but a post without one is listed on `/blog` with no picture. Reading time is
+worked out from the text. Posts are listed newest first and appear in `/feed.xml` and the sitemap
+without further steps.
 
 ## Editing everything else
 
