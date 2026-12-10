@@ -52,8 +52,9 @@ export function FloatingActions() {
   return (
     <div className="fixed bottom-8 right-8 z-50">
       {/* Scroll to top button */}
-      <div
-        className="cursor-pointer group"
+      <button
+        type="button"
+        className="group bg-transparent border-0 p-0 cursor-pointer"
         onClick={scrollToTop}
         title="Scroll to top"
         aria-label="Scroll to top"
@@ -116,7 +117,7 @@ export function FloatingActions() {
             </g>
           </svg>
         </div>
-      </div>
+      </button>
     </div>
   );
 }

@@ -55,9 +55,6 @@ export function NavigationLinks({ navItems, activeSection, onLinkClick, firstNav
           // Single source of truth for active state - STRICT comparison
           const isActive = activeItemId === item.sectionId && activeItemId !== '';
 
-          // Determine navigation type
-          const isHashLink = item.href.startsWith('#');
-
           return (
             <li key={item.label}>
               <Link

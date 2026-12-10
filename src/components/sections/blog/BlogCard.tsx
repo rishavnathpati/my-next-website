@@ -6,24 +6,13 @@ import Image from 'next/image';
 import { Badge } from "@/components/ui/badge";
 import { BlogPostMeta } from "@/lib/blog";
 import { CalendarDays, Clock } from 'lucide-react';
+import { formatDate } from '@/lib/formatters';
 
-// Helper function
-function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-}
-
-// Memoized BlogCard component
 const BlogCard = memo(function BlogCard({ post }: { post: BlogPostMeta }) {
-  // Memoize the formatted date
   const formattedDate = useMemo(() => formatDate(post.date), [post.date]);
   
   return (
     <div className="flex flex-col md:flex-row overflow-hidden transition-transform duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg bg-black/20 border border-border/50 group">
-      {/* Image on the left */}
       <div className="p-0 md:w-1/3 lg:w-1/4 flex-shrink-0">
         <Link 
           href={post.externalUrl || `/blog/${post.slug}`} 
@@ -46,7 +35,6 @@ const BlogCard = memo(function BlogCard({ post }: { post: BlogPostMeta }) {
         </Link>
       </div>
 
-      {/* Content on the right */}
       <div className="flex-grow p-5 flex flex-col justify-center">
         <div className="flex items-center space-x-4 text-xs text-muted-foreground mb-2 font-mono">
           <span className="flex items-center gap-1.5">

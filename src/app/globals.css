@@ -1,5 +1,4 @@
  @import "tailwindcss";
- /* @import "tw-animate-css"; Removed - Package not found and likely replaced by tailwindcss-animate */
 
  @custom-variant dark (&:is(.dark *));
 
@@ -15,88 +14,6 @@
      scroll-behavior: auto !important;
    }
  }
-
- /* Apply reduced motion when .reduce-motion class is present */
- .reduce-motion *:not(.force-animation) {
-   animation: none !important;
-   transition: none !important;
-   transform: none !important;
- }
-
- /* Game dev-inspired animations */
- @keyframes fadeInOut {
-   0% {
-     opacity: 0;
-     transform: translate(-50%, -50%) scale(0.95);
-   }
-
-   10% {
-     opacity: 1;
-     transform: translate(-50%, -50%) scale(1);
-   }
-
-   90% {
-     opacity: 1;
-     transform: translate(-50%, -50%) scale(1);
-   }
-
-   100% {
-     opacity: 0;
-     transform: translate(-50%, -50%) scale(0.95);
-   }
- }
-
- @keyframes float {
-   0% {
-     transform: translateY(0px);
-   }
-
-   50% {
-     transform: translateY(-10px);
-   }
-
-   100% {
-     transform: translateY(0px);
-   }
- }
-
- @keyframes spin {
-   from {
-     transform: rotate(0deg);
-   }
-
-   to {
-     transform: rotate(360deg);
-   }
- }
-
- @keyframes rainbow {
-   0% {
-     filter: hue-rotate(0deg);
-   }
-
-   100% {
-     filter: hue-rotate(360deg);
-   }
- }
-
- @keyframes pulse {
-   0% {
-     transform: scale(1);
-     opacity: 1;
-   }
-
-   50% {
-     transform: scale(1.05);
-     opacity: 0.8;
-   }
-
-   100% {
-     transform: scale(1);
-     opacity: 1;
-   }
- }
-
 
  @keyframes scanline {
    0% {
@@ -121,25 +38,6 @@
    overflow: hidden;
  }
 
- /* Custom animation classes */
- .animate-blink {
-   animation: blink 0.8s infinite;
- }
-
- .animate-bounce-slow {
-   animation: bounce-slow 2s infinite ease-in-out;
- }
-
- /* Keyframes for bounce-slow animation */
- @keyframes bounce-slow {
-   0%, 100% {
-     transform: translateY(0);
-   }
-   50% {
-     transform: translateY(8px);
-   }
- }
-
  /* Enhanced arrow animations */
  @keyframes arrow-float-bounce {
    0%, 100% {
@@ -152,61 +50,11 @@
    }
  }
 
- @keyframes arrow-pulse-down {
-   0%, 100% {
-     transform: translateY(0);
-     opacity: 0.7;
-   }
-   50% {
-     transform: translateY(12px);
-     opacity: 1;
-   }
- }
-
- @keyframes arrow-glow-pulse {
-   0%, 100% {
-     filter: drop-shadow(0 0 0 transparent);
-     transform: translateY(0);
-   }
-   50% {
-     filter: drop-shadow(0 4px 12px rgba(var(--primary), 0.4));
-     transform: translateY(8px);
-   }
- }
-
  /* Combined animation class for the arrow */
  .animate-arrow-enhanced {
    animation: arrow-float-bounce 2.5s ease-in-out infinite;
    will-change: transform;
    transform: translateZ(0);
- }
-
- /* Synchronized ripple animations that follow the arrow */
- @keyframes ripple-sync {
-   0% {
-     transform: scale(0.5);
-     opacity: 0;
-   }
-   20% {
-     transform: scale(0.7);
-     opacity: 0.8;
-   }
-   40% {
-     transform: scale(1.2);
-     opacity: 0.5;
-   }
-   60% {
-     transform: scale(1.5);
-     opacity: 0.3;
-   }
-   80% {
-     transform: scale(1.8);
-     opacity: 0.1;
-   }
-   100% {
-     transform: scale(2);
-     opacity: 0;
-   }
  }
 
  /* Center-anchored ripple that maintains perfect alignment with the arrow */
@@ -221,42 +69,6 @@
    pointer-events: none;
  }
 
- @keyframes ripple-sync-center {
-   0% {
-     transform: translate(-50%, -50%) scale(0.5);
-     opacity: 0;
-   }
-   20% {
-     transform: translate(-50%, -50%) scale(0.7);
-     opacity: 0.8;
-   }
-   40% {
-     transform: translate(-50%, -50%) scale(1.2);
-     opacity: 0.5;
-   }
-   60% {
-     transform: translate(-50%, -50%) scale(1.5);
-     opacity: 0.3;
-   }
-   80% {
-     transform: translate(-50%, -50%) scale(1.8);
-     opacity: 0.1;
-   }
-   100% {
-     transform: translate(-50%, -50%) scale(2);
-     opacity: 0;
-   }
- }
-
- .animate-ripple-sync-center {
-   animation: ripple-sync-center 2.5s ease-out infinite;
- }
- 
- .animate-ripple-sync-center-delayed {
-   animation: ripple-sync-center 2.5s ease-out infinite;
-   animation-delay: 0.3s;
- }
- 
  /* Optimized ripple animations with better performance */
  @keyframes ripple-optimized {
    0% {
@@ -298,62 +110,6 @@
    backface-visibility: hidden;
  }
  
- /* Click ripple animations for 200ms duration */
- @keyframes click-ripple {
-   0% {
-     transform: translate(-50%, -50%) scale(0.8);
-     opacity: 1;
-   }
-   50% {
-     transform: translate(-50%, -50%) scale(1.2);
-     opacity: 0.6;
-   }
-   100% {
-     transform: translate(-50%, -50%) scale(1.5);
-     opacity: 0;
-   }
- }
- 
- .animate-click-ripple {
-   animation: click-ripple 200ms ease-out forwards;
-   will-change: transform, opacity;
- }
- 
- .animate-click-ripple-delayed {
-   animation: click-ripple 200ms ease-out forwards;
-   animation-delay: 50ms;
-   will-change: transform, opacity;
- }
-
- .animate-float {
-   animation: float 3s infinite ease-in-out;
- }
-
- .animate-pulse-glow {
-   animation: pulse-glow 2s infinite ease-in-out;
- }
-
- /* Force animation even when reduced motion is preferred */
- .force-animation {
-   animation-play-state: running !important;
- }
-
- /* Responsive animations */
- @media (prefers-reduced-motion: reduce) {
-   * {
-     animation-duration: 0.01ms !important;
-     animation-iteration-count: 1 !important;
-     transition-duration: 0.01ms !important;
-     scroll-behavior: auto !important;
-   }
-
-   .force-animation {
-     animation-duration: inherit !important;
-     animation-iteration-count: inherit !important;
-     transition-duration: inherit !important;
-   }
- }
-
  kbd::after {
    content: '';
    position: absolute;
@@ -371,230 +127,51 @@
    transform: none;
  }
 
- /* Loading state effect */
-
- .float {
-   animation: float 3s ease-in-out infinite;
- }
-
- .spin {
-   animation: spin 10s linear infinite;
- }
-
- .rainbow {
-   animation: rainbow 5s linear infinite;
- }
-
- @keyframes blink {
-
-   0%,
-   100% {
-     opacity: 1;
-   }
-
-   50% {
-     opacity: 0;
-   }
- }
-
- .animate-blink {
-   animation: blink 1s infinite;
- }
-
- /* Skill section animations */
- @keyframes fadeIn {
-   from {
-     opacity: 0;
-     transform: translateY(10px);
-   }
-
-   to {
-     opacity: 1;
-     transform: translateY(0);
-   }
- }
-
- @keyframes skillLoad {
-   0% {
-     width: 0;
-     opacity: 0.5;
-   }
-
-   50% {
-     opacity: 1;
-   }
-
-   100% {
-     width: 100%;
-   }
- }
-
- @keyframes skillPulse {
-   0% {
-     transform: scale(1);
-   }
-
-   50% {
-     transform: scale(1.05);
-   }
-
-   100% {
-     transform: scale(1);
-   }
- }
-
- /* Apply animations to skill elements only when they enter viewport */
- .skill-item {
-   opacity: 0;
-   transform: translateY(10px);
- }
-
- .skill-item.visible {
-   opacity: 1;
-   transform: translateY(0);
-   transition: opacity 0.5s ease, transform 0.5s ease;
- }
-
- /* Game-inspired skill animations */
- @keyframes skillSelect {
-   0% {
-     transform: scale(1);
-     box-shadow: 0 0 0 0 rgba(var(--primary), 0.4);
-   }
-
-   50% {
-     transform: scale(1.02);
-     box-shadow: 0 0 0 10px rgba(var(--primary), 0);
-   }
-
-   100% {
-     transform: scale(1);
-     box-shadow: 0 0 0 0 rgba(var(--primary), 0);
-   }
- }
-
- @keyframes skillGlow {
-   0% {
-     filter: brightness(1) drop-shadow(0 0 2px rgba(var(--primary), 0.2));
-   }
-
-   50% {
-     filter: brightness(1.2) drop-shadow(0 0 4px rgba(var(--primary), 0.4));
-   }
-
-   100% {
-     filter: brightness(1) drop-shadow(0 0 2px rgba(var(--primary), 0.2));
-   }
- }
-
- /* Apply animations to selected skills - reduced intensity */
- [data-selected="true"] {
-   transform: scale(1.02);
-   transition: transform 0.3s ease;
- }
-
- [data-selected="true"] .skill-icon {
-   filter: brightness(1.1);
-   transition: filter 0.3s ease;
- }
-
- @theme inline {
-   --color-background: var(--background);
-   --color-foreground: var(--foreground);
-   --font-sans: var(--font-geist-sans);
-   --font-mono: var(--font-geist-mono);
-   --color-sidebar-ring: var(--sidebar-ring);
-   --color-sidebar-border: var(--sidebar-border);
-   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-   --color-sidebar-accent: var(--sidebar-accent);
-   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-   --color-sidebar-primary: var(--sidebar-primary);
-   --color-sidebar-foreground: var(--sidebar-foreground);
-   --color-sidebar: var(--sidebar);
-   --color-chart-5: var(--chart-5);
-   --color-chart-4: var(--chart-4);
-   --color-chart-3: var(--chart-3);
-   --color-chart-2: var(--chart-2);
-   --color-chart-1: var(--chart-1);
-   --color-ring: var(--ring);
-   --color-input: var(--input);
-   --color-border: var(--border);
-   --color-destructive: var(--destructive);
-   --color-accent-foreground: var(--accent-foreground);
-   --color-accent: var(--accent);
-   --color-muted-foreground: var(--muted-foreground);
-   --color-muted: var(--muted);
-   --color-secondary-foreground: var(--secondary-foreground);
-   --color-secondary: var(--secondary);
-   --color-primary-foreground: var(--primary-foreground);
-   --color-primary: var(--primary);
-   --color-popover-foreground: var(--popover-foreground);
-   --color-popover: var(--popover);
-   --color-card-foreground: var(--card-foreground);
-   --color-card: var(--card);
-   --radius-sm: calc(var(--radius) - 4px);
-   --radius-md: calc(var(--radius) - 2px);
-   --radius-lg: var(--radius);
-   --radius-xl: calc(var(--radius) + 4px);
- }
-/* Only dark theme - forcing dark mode */
 :root {
   --radius: 0.5rem;
-  /* Slightly reduced radius for a more technical look */
-  --background: oklch(0.1 0 0);
-  /* Deeper black for better contrast */
-  --foreground: oklch(0.95 0 0);
-  --card: oklch(0.15 0 0);
-  /* Slightly lighter than background */
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.15 0 0);
-  --popover-foreground: oklch(0.95 0 0);
-  --primary: oklch(0.75 0.15 200);
-  /* Brighter blue for better visibility and contrast */
-  --primary-foreground: oklch(0.1 0 0);
-  --secondary: oklch(0.2 0 0);
-  --secondary-foreground: oklch(0.95 0 0);
-  --muted: oklch(0.2 0 0);
-  --muted-foreground: oklch(0.75 0 0);
-  /* Increased brightness for better contrast (WCAG AA) */
-  --accent: oklch(0.2 0 0);
-  --accent-foreground: oklch(0.95 0 0);
-  --destructive: oklch(0.7 0.2 25);
-  --border: oklch(0.3 0 0);
-  /* More visible borders */
-  --input: oklch(0.2 0 0);
-  --ring: oklch(0.75 0.15 200);
-  /* Match primary color */
-  --chart-1: oklch(0.65 0.2 250);
-  --chart-2: oklch(0.75 0.15 180);
-  --chart-3: oklch(0.75 0.18 80);
-  --chart-4: oklch(0.7 0.25 300);
-  --chart-5: oklch(0.7 0.25 20);
-  --sidebar: oklch(0.15 0 0);
-  --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: oklch(0.75 0.15 200);
-  /* Match primary color */
-  --sidebar-primary-foreground: oklch(0.95 0 0);
-  --sidebar-accent: oklch(0.2 0 0);
-  --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border: oklch(0.3 0 0);
-  /* Match border color */
-  --sidebar-ring: oklch(0.75 0.15 200);
-  /* Match primary color */
+  --background: 0.1 0 0;
+  --foreground: 0.95 0 0;
+  --card: 0.15 0 0;
+  --card-foreground: 0.95 0 0;
+  --popover: 0.15 0 0;
+  --popover-foreground: 0.95 0 0;
+  --primary: 0.75 0.15 200;
+  --primary-foreground: 0.1 0 0;
+  --secondary: 0.2 0 0;
+  --secondary-foreground: 0.95 0 0;
+  --muted: 0.2 0 0;
+  --muted-foreground: 0.75 0 0;
+  --accent: 0.2 0 0;
+  --accent-foreground: 0.95 0 0;
+  --destructive: 0.7 0.2 25;
+  --destructive-foreground: 0.95 0 0;
+  --border: 0.3 0 0;
+  --input: 0.2 0 0;
+  --ring: 0.75 0.15 200;
+  --chart-1: 0.65 0.2 250;
+  --chart-2: 0.75 0.15 180;
+  --chart-3: 0.75 0.18 80;
+  --chart-4: 0.7 0.25 300;
+  --chart-5: 0.7 0.25 20;
+  --sidebar: 0.15 0 0;
+  --sidebar-foreground: 0.95 0 0;
+  --sidebar-primary: 0.75 0.15 200;
+  --sidebar-primary-foreground: 0.95 0 0;
+  --sidebar-accent: 0.2 0 0;
+  --sidebar-accent-foreground: 0.95 0 0;
+  --sidebar-border: 0.3 0 0;
+  --sidebar-ring: 0.75 0.15 200;
 }
-
- /* Removed .dark class as we're forcing dark mode only */
 
  @tailwind base;
  @tailwind components;
  @tailwind utilities;
 
- /* Removed redundant HSL theme definition from @layer base */
 
- @layer base {
-   * {
-     @apply border-border;
-   }
+  @layer base {
+    * {
+      border-color: oklch(var(--border));
+    }
  
    html {
      scroll-padding-top: 80px;
@@ -602,8 +179,9 @@
    }
  
    body {
-     @apply bg-background text-foreground;
-     @apply font-sans;
+     background-color: oklch(var(--background));
+     color: oklch(var(--foreground));
+     font-family: var(--font-geist-sans), sans-serif;
      min-height: 100vh;
      min-height: 100dvh; /* Use dynamic viewport height for mobile */
      overflow-x: hidden;
@@ -611,23 +189,33 @@
      line-height: 1.65;
     }
  
-   /* Headings will inherit the body font (Geist Sans) by default */
-   /* If specific heading font needed, apply here e.g., @apply font-sans; */
- 
    /* Style links except navigation links */
    a:not(.nav-link) {
-     @apply text-primary underline-offset-4 hover:text-primary/80 hover:underline;
-   }
+     color: oklch(var(--primary));
+     text-underline-offset: 4px;
+     text-decoration: none;
+    }
+
+    a:not(.nav-link):hover {
+     color: oklch(var(--primary) / 0.8);
+     text-decoration: underline;
+    }
    
    /* Improved focus styles for better accessibility */
    :focus-visible {
-     @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
-   }
+     outline: none;
+     box-shadow:
+       0 0 0 2px oklch(var(--primary)),
+       0 0 0 4px oklch(var(--background));
+    }
    
    /* Ensure buttons have proper focus styles */
    button:focus-visible {
-     @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
-   }
+     outline: none;
+     box-shadow:
+       0 0 0 2px oklch(var(--primary)),
+       0 0 0 4px oklch(var(--background));
+    }
 
    /* Mobile touch target improvements */
    @media (max-width: 768px) {
@@ -641,12 +229,14 @@
      .social-link {
        min-height: 48px;
        min-width: 48px;
-       @apply flex items-center justify-center;
-     }
+       display: flex;
+       align-items: center;
+       justify-content: center;
+      }
 
      /* Specific adjustments for navigation links */
      .nav-link {
-       @apply py-4 px-4;
+       padding: 1rem;
        min-height: 52px; /* Larger for better mobile UX */
        font-size: 16px; /* Prevent zoom on iOS */
      }
@@ -655,13 +245,13 @@
      .social-links a {
        min-height: 48px;
        min-width: 48px;
-       @apply p-3;
+       padding: 0.75rem;
      }
 
      /* Button improvements */
      .btn-sm {
        min-height: 48px;
-       @apply px-4 py-3;
+       padding: 0.75rem 1rem;
        font-size: 16px; /* Prevent zoom on iOS */
      }
 
@@ -669,7 +259,7 @@
      button[aria-label] {
        min-height: 48px;
        min-width: 48px;
-       @apply p-3;
+       padding: 0.75rem;
      }
 
      /* Add safe area padding for devices with notches */
@@ -680,7 +270,7 @@
 
      /* Improve tap targets for blog/portfolio cards */
      .grid > * {
-       @apply mb-4;
+       margin-bottom: 1rem;
      }
 
      /* Prevent viewport zoom on small text inputs */
@@ -705,9 +295,9 @@
    padding: 0 !important;
    margin: 1.5rem 0 !important;
    /* Use theme variables for background and border */
-   background-color: hsl(var(--card)) !important;
+   background-color: oklch(var(--card)) !important;
    /* Or rgba(0,0,0,0.2) if preferred */
-   border: 1px solid hsl(var(--border)) !important;
+   border: 1px solid oklch(var(--border)) !important;
    border-radius: 0.5rem !important;
  }
 
@@ -745,7 +335,7 @@
    /* Use theme colors */
    background-color: rgba(0, 0, 0, 0.3) !important;
    /* Similar to bg-black/30 */
-   color: hsl(var(--primary)) !important;
+   color: oklch(var(--primary)) !important;
    padding: 0.2em 0.4em !important;
    border-radius: 3px !important;
    font-size: 0.875em !important;
@@ -760,13 +350,13 @@
    position: relative;
    top: 0;
    right: 0;
-   color: hsl(var(--muted-foreground));
+   color: oklch(var(--muted-foreground));
    /* Use theme variable */
    font-size: 0.75rem;
    font-family: ui-monospace, monospace;
    text-transform: uppercase;
    padding: 0.5rem 1rem;
-   border-bottom: 1px solid hsl(var(--border));
+   border-bottom: 1px solid oklch(var(--border));
    /* Use theme variable */
  }
 

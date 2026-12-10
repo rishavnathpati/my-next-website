@@ -14,18 +14,14 @@ import { ConsoleProvider } from "@/components/ui/console-provider";
 import { siteMetadata, viewport as siteViewport } from "@/lib/config/metadata";
 import { TerminalModalContainer } from '@/components/ui/terminal-modal-container';
 
-// Configure fonts
 const fontSans = GeistSans;
 const fontMono = GeistMono;
 
-// Export metadata and viewport
 export const metadata = siteMetadata;
 export const viewport = siteViewport;
 
-// Import the PageSkeleton component
 import { PageSkeleton } from "@/components/PageSkeleton";
 
-// Loading fallback component
 function LoadingFallback() {
   return <PageSkeleton />;
 }
@@ -52,18 +48,12 @@ export default function RootLayout({
         >
           <Suspense fallback={<LoadingFallback />}>
               <ConsoleProvider>
-                {/* Accessibility */}
                 <SkipLink />
 
-                {/* Navigation */}
                 <Header />
 
-                {/* Utility components */}
-                <Suspense fallback={null}>
-                  <FloatingActions />
-                </Suspense>
+                <FloatingActions />
 
-                {/* Main content */}
                 <main 
                   id="main" 
                   className="lg:ml-[300px] relative z-[2] min-h-[100dvh]" 
@@ -73,21 +63,15 @@ export default function RootLayout({
                   <Footer />
                 </main>
 
-                {/* Terminal modal container */}
                 <TerminalModalContainer />
 
-                {/* Utilities */}
                 <Toaster />
                 
-                {/* Development utilities */}
                 {process.env.NODE_ENV === 'development' && (
                   <TailwindIndicator />
                 )}
 
-                {/* Easter eggs */}
-                <Suspense fallback={null}>
-                  <KonamiCode />
-                </Suspense>
+                <KonamiCode />
               </ConsoleProvider>
           </Suspense>
         </ThemeProvider>

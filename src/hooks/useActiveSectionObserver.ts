@@ -4,13 +4,9 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import { useConsole } from '@/components/ui/console-provider';
 
-interface SectionItem {
-  href: string;
-  sectionId: string;
-  label: string;
-}
+const SECTION_ORDER = ['hero', 'about', 'experience', 'skills', 'portfolio-highlights', 'notes', 'contact-cta'];
 
-export function useActiveSectionObserver(items: SectionItem[]) {
+export function useActiveSectionObserver() {
   const [activeSection, setActiveSection] = useState('hero');
   const observerRef = useRef<IntersectionObserver | null>(null);
   const pathname = usePathname();
@@ -21,9 +17,6 @@ export function useActiveSectionObserver(items: SectionItem[]) {
   const visitedSections = useRef<Set<string>>(new Set(['hero']));
   const isInitialized = useRef(false);
   const observedIdsRef = useRef<Set<string>>(new Set());
-
-  // Define the complete section order as it appears on the page
-  const SECTION_ORDER = ['hero', 'about', 'experience', 'skills', 'portfolio-highlights', 'notes', 'contact-cta'];
 
   // Memoized callback to update active section
   const updateActiveSection = useCallback((sectionId: string) => {
@@ -98,7 +91,7 @@ export function useActiveSectionObserver(items: SectionItem[]) {
     };
 
     // Intersection observer simply triggers recalculation
-    const observerCallback = (_entries: IntersectionObserverEntry[]) => {
+    const observerCallback = () => {
       computeActiveByViewportCenter();
     };
 
@@ -146,6 +139,8 @@ export function useActiveSectionObserver(items: SectionItem[]) {
     window.addEventListener('resize', handleScrollOrResize, { passive: true });
 
     // Cleanup function
+    const observedIds = observedIdsRef.current;
+
     return () => {
       if (observer) {
         observer.disconnect();
@@ -153,11 +148,11 @@ export function useActiveSectionObserver(items: SectionItem[]) {
       if (mutationObserver) {
         mutationObserver.disconnect();
       }
-      observedIdsRef.current.clear();
+      observedIds.clear();
       window.removeEventListener('scroll', handleScrollOrResize);
       window.removeEventListener('resize', handleScrollOrResize);
     };
-  }, [pathname, items, updateActiveSection]);
+  }, [pathname, updateActiveSection]);
 
   return { activeSection };
 }

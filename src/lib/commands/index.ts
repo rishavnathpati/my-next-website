@@ -28,7 +28,7 @@ export interface CommandConsoleContext {
   success: (message: string) => void;
   clear?: () => void; // Optional clear method that will be implemented
   commandHistory?: string[]; // Add command history
-  toggleTerminal?: (show: boolean) => void; // Toggle full-screen terminal
+  toggleTerminal?: (show?: boolean) => void; // Toggle full-screen terminal
 }
 
 // Command definition interface
