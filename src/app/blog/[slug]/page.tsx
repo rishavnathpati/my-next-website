@@ -146,6 +146,9 @@ export default async function BlogPostPage({ params }: Props) {
               <MDXRemote
                 source={post.content}
                 options={{
+                  // Posts are files in this repo, not user input, and one uses JSX
+                  // expression props (icon={<Terminal />}). blockDangerousJS stays on.
+                  blockJS: false,
                   mdxOptions: {
                     remarkPlugins: [remarkGfm],
                     rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
