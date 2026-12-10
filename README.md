@@ -12,7 +12,9 @@ npm run lint
 
 ## Writing a blog post
 
-Add a file to `src/content/blog/`. The file name is the URL: `my-post.mdx` becomes `/blog/my-post`.
+Add a file to `src/content/blog/` (create the folder if it is not there). The file name is the URL:
+`my-post.mdx` becomes `/blog/my-post`. While there are no posts, the Blog link, the Writing section on the
+home page, the RSS link and `/blog` itself are hidden; they come back with the first post.
 
 ```mdx
 ---

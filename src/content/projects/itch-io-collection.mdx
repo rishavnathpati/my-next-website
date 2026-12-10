@@ -1,9 +1,46 @@
 ---
 title: "Games on itch.io"
-summary: "Small Unity games that I published on itch.io."
-year: 2023
+summary: "A one-day Wordle clone in Unity whose letter check colors repeated letters differently from Wordle, and a game-jam entry."
+year: 2022
 group: "Games"
 kind: "Unity games"
 stack: ["Unity", "C#"]
 url: "https://rishavnathpati.itch.io/"
 ---
+
+Wordle has one rule you only notice when a letter appears twice, and my clone of it gets that rule wrong. When I paired every one of the game's 2,309 possible answers with every answer as a guess, Wordly colored the tiles differently from Wordle in 4.5% of the pairs.
+
+Wordly is a Wordle clone I made in Unity in one day in March 2022. Among the other games on my itch.io page are Spacio, a game-jam entry, and Beatrex Ball, which has [its own page](/projects/beatrex-ball).
+
+## A clone that plays like the original
+
+[Wordly](https://rishavnathpati.itch.io/wordly) gives you six tries at a five-letter word: green for a right letter in the right place, yellow for a right letter in the wrong place, gray for a letter that isn't in the word. Unlike Wordle, it picks a new random answer from its 2,309 every time the scene loads, so there's no daily word.
+
+<Figure src="/images/itch-io-collection/wordly.jpg" alt="Wordly board with three guesses, CRANE, PARTY and MURAL, colored gray, yellow and green, above an on-screen keyboard." caption="A round against the answer BORAX. The A in PARTY is yellow and the A in MURAL is green, because only MURAL has it in the fourth position, where BORAX has its A." />
+
+## The first E takes the only E
+
+Coloring a guess is easy until a letter repeats. Wordly's check makes one pass over the guess, left to right. For each letter it looks for the first unused copy of that letter in the answer. If there is none, the tile is gray. If that copy sits in the same position, the tile is green, otherwise yellow, and the copy is crossed off so it can't be matched again.
+
+Crossing letters off is the right idea: it stops a single E in the answer from lighting up three E's in the guess. The order is what goes wrong. An early letter in the guess can use up the copy that a later letter needed for its green.
+
+Here is the answer CRANE against the guess EERIE, as Wordly colors it and as Wordle does:
+
+```text
+answer   C       R      A       N      E
+guess    E       E      R       I      E
+Wordly   yellow  gray   yellow  gray   gray
+Wordle   gray    gray   yellow  gray   green
+```
+
+The first E of EERIE finds CRANE's only E, in position five. That isn't position one, so the tile turns yellow and the E is crossed off. By the time the check reaches the last E of EERIE, which sits exactly on CRANE's E, there's no E left, so it comes out gray. A doubled letter in the answer causes misses too: a guess letter that sits on the second copy can get matched to the first one and show yellow instead of green.
+
+Wordle scores in two passes. First it marks every letter in the right place green and crosses off those answer letters. Then it goes through the rest left to right and gives yellow only while an unused copy remains. That way an earlier yellow can't take a green, and the price is one more loop over five letters. The published build still uses the single pass.
+
+The 4.5% comes from a Python copy of the check run over all 5.3 million pairs, and it counts only guesses taken from the answer list.
+
+## Spacio, a jam entry
+
+[Spacio](https://rishavnathpati.itch.io/spacio) is my entry for GMTK Game Jam 2021, made with a teammate, on the theme "Joined Together". You steer a spaceship that collects resources on the way to the next planet, and you have to stay close to a moon or satellite or be lost in space. It's a Windows build.
+
+<Figure src="/images/itch-io-collection/spacio.jpg" alt="A white space shuttle in a starfield with cartoon planets and a bright white star." caption="The shuttle you steer, among the planets it travels between." />

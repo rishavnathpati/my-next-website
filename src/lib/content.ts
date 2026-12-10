@@ -36,6 +36,8 @@ export interface Project {
 
 function readFiles(folder: string) {
   const directory = path.join(process.cwd(), 'src/content', folder);
+  // Git does not keep an empty folder, so a section with no files yet has no folder either.
+  if (!fs.existsSync(directory)) return [];
   return fs
     .readdirSync(directory)
     .filter((name) => name.endsWith('.mdx'))

@@ -8,7 +8,7 @@ const nextConfig = {
     return [
       // Old URLs. Projects that still have a page keep their slug; the rest go to the list.
       {
-        source: '/portfolio/:slug(convai-integration|quest-3-npc-lab|hand-gesture-gui|beatrex-ball)',
+        source: '/portfolio/:slug(convai-integration|hand-gesture-gui|beatrex-ball)',
         destination: '/projects/:slug',
         permanent: true,
       },

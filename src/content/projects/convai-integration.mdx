@@ -10,16 +10,8 @@ image: "/images/convai-integration/cover.jpg"
 imageAlt: "A line leads from a microphone through a blue waveform and two circles to a cloaked game character with an empty speech bubble."
 ---
 
-## Speech
+Since July 2022 I've built and maintained the Unity client that Convai uses for conversational AI characters. Most of that work is on the speech path. Speech streams in, and when a request fails, fallback layers I built, including fallback text to speech, keep the conversation going. The client talks to gRPC services, which I instrumented to track latency and errors. I worked on its guardrails too.
 
-Since July 2022 I've built and maintained the Unity client stack that Convai uses for conversational AI characters. Most of that work sits on the speech path. Speech streams in, and fallback layers, including fallback text to speech, keep a conversation going when a request fails. The client talks to gRPC services, which I instrumented for latency, errors, and reliability. I also worked on the guardrails in the same stack.
+The other half is how a character behaves. I designed prompt and memory workflows so that a character stays consistent across sessions. For designers and QA, I built a conversation debugger that runs in the Unity editor, so they can iterate on characters on their own.
 
-## Behavior and tooling
-
-The other half is how a character behaves. I designed prompt and memory workflows so that a character stays consistent across sessions. I also built a conversation debugger that designers run in the Unity editor, along with other editor tools and debugging UIs, so that designers and QA can iterate on characters on their own.
-
-## Latency on Quest 3
-
-On Quest 3 I worked on round-trip latency with buffering, caching, and request scheduling. I also profile and optimize runtime performance for Quest-class hardware. Before characters go into demos, I try them in my own [Quest 3 playtest lab](/projects/quest-3-npc-lab), and I wrote up how I run those sessions in the [playtest notes](/blog/quest-3-playtest-log).
-
-At Convai I also review code and mentor junior developers on Unity patterns and system design.
+On Quest 3 I worked on round-trip latency with buffering, caching, and request scheduling, and I profile runtime performance on Quest-class hardware.

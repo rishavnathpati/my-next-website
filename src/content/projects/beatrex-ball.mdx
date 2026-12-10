@@ -1,6 +1,6 @@
 ---
 title: "Beatrex Ball"
-summary: "A hyper-casual Android game made in Unity: drag to steer a bouncing ball up an endless run of stairs while an EDM or lo-fi track plays."
+summary: "A small Unity game for Android where a bouncing ball climbs an endless staircase, and I kept the staircase climbable by fixing every jump's height and making only the sideways position random."
 year: 2020
 group: "Games"
 kind: "Android game"
@@ -9,23 +9,40 @@ url: "https://rishavnathpati.itch.io/beatrex-ball-musync"
 repo: "https://github.com/rishavnathpati/Beatrex_Ball_MuSync-Unity-Android"
 ---
 
-## How it plays
+In Beatrex Ball the stairs never stop coming. The game lays down a new stair every 0.3 seconds whether anyone is climbing or not, so every rule that keeps a run fair has to hold for stairs the player hasn't reached yet, sometimes dozens of them.
 
-You drag a finger sideways to steer the ball, and it bounces whenever it lands on a stair while falling. The stairs spawn at random positions as you climb. After the first 30 stairs, about two in nine are spiked, and two spiked stairs never come in a row. Touching spikes ends the run. Falling off the bottom of the screen ends it too, and in that case the respawn button does not appear.
+It's a small hyper-casual game I made in Unity over two weeks in June 2020 and put on itch.io. You drag sideways to steer a ball that bounces up an endless staircase while an EDM or lo-fi track plays. The spectrum bars along the bottom follow the track, and the colors change on every bounce.
 
-Each bounce scores a point, and every 60 points the game speeds up a little. Orbs appear above the 20th stair, and every tenth orb launches the ball upward with ten points on top. Every 150 stairs a vortex spawns. Flying into it switches to a second camera with a glitch effect for ten seconds, during which spikes do no damage and each bounce scores double.
+<Figure src="/images/beatrex-ball/gameplay-1.png" alt="Gameplay at a score of 10: the ball arcs between dark stairs above a row of yellow-green spectrum bars" caption="Each stair sits the same height above the last. Only its sideways position changes." />
 
-<Shots>
-![Beatrex Ball main menu with Start, Options, and Quit buttons](/images/beatrex-ball/menu.png)
-![Gameplay at a score of 10: the ball arcs between floating stairs above a spectrum visualizer](/images/beatrex-ball/gameplay-1.png)
-![Gameplay at a score of 27, with spiked hazards beside the stairs](/images/beatrex-ball/gameplay-2.png)
-![Music style menu with Lo-Fi and EDM options](/images/beatrex-ball/music-select.png)
-</Shots>
+## Every stair is the same jump
 
-## The music
+The ball doesn't bounce off the stairs with physics. When it lands on one while falling, the code sets its upward speed to 25 units per second, whatever speed it arrived with. With every bounce starting the same way, the generator can put every stair after the first the same distance above the one before: 6 units.
 
-The Options menu has a choice of EDM or lo-fi. Each style has its own backdrop and five tracks, and the game picks one at random. The bars along the bottom of the play field come from `AudioSource.GetSpectrumData`: 64 samples of the playing track, read every physics step and smoothed into bar heights. On every bounce the background takes a new random hue, and the bars take the hue at the other end of the scale (one minus the background hue) at half opacity. The high score and the five free respawns are saved in `PlayerPrefs` between runs.
+The gap was a flat 5 units at first. On June 13 I made it grow by 0.02 with every stair, which would sooner or later outgrow a bounce of fixed height, so on June 15 I took the growth out and made the gap a flat 6.
 
-## Moving it to Unity 6
+Everything random happens sideways. Each stair gets a position between -4.6 and 4.6, and dragging moves the ball directly by the finger's offset, clamped at 5.5 either way, which puts every stair within reach. So all the randomness is in the one direction the player fully controls.
 
-I made the game in June 2020 in Unity 2019.3, with Unity Ads and a Google Play Games leaderboard. In February 2026 I started moving it to Unity 6. So far I've removed the ads package and the Google Play Games plugin and moved the project to editor version 6000.4.3f1. Next I need to open it in the editor and check that the menu, a run, the orb boost, game over, and respawn all still work.
+<Figure src="/images/beatrex-ball/gameplay-2.png" alt="Gameplay at a score of 27, with blue orb sprites beside two of the stairs" caption="The blue sprites are orbs, the same icon as the meter at top left. Every tenth one launches the ball upward." />
+
+## Spikes that always leave a way through
+
+A spike normally ends the run on any touch, including the ball passing up through it. A spiked stair is a short pad, 1.4 units wide against 3.2 for a plain stair, with a spike block about 2 units wide on one side. Three rules decide where they go: none on the early stairs, a 2-in-9 chance after that, and never two in a row. Over a long run that settles at 2 spiked stairs in 11, about 18%, and the stair after a spike is always a full-size plain one.
+
+My first version turned spikes on once the score passed 10 and alternated the spike's side by stair number. Neither fits a generator on a timer. By the time the score passes 10, the spawner has already laid down dozens of stairs, so the rule changed behavior at whatever stair happened to be next. And an alternating side could put the spike toward the middle of the screen. For a stair at the right edge, that pushed the pad's center out to 5.8, past where the ball's center can go, leaving only its inner edge in reach.
+
+I changed both on June 15. Spikes can now appear from the 32nd stair on, however fast you climb. The spike goes on the side the stair is on, so a stair on the right half gets its spike on the right, and the pad always faces the middle.
+
+## The jump height depends on the frame rate
+
+The 6-unit gap leaves less room than it looks. The ball has two kinds of gravity: Unity's usual 9.81, applied in the 0.02-second physics step, and an extra 0.4 taken off its speed in every rendered frame. The second one is per frame, not per second, so the rise depends on how fast the game draws. I replayed those two rules in a short Python simulation, separate from the game:
+
+```text
+frames per second    rise after a bounce
+30                   14.3 units
+60                    9.1 units
+90                    6.7 units
+120                   5.3 units
+```
+
+The ball needs to rise more than 6. At 30 fps, which Unity uses on phones when a game doesn't set a frame rate, it clears the next stair with room to spare. Somewhere around 100 fps it stops reaching the next stair at all. The speed-up every 60 points raises the bounce further, since the per-frame gravity is spread over more game time. The fix is to apply that extra gravity in the physics step, which would give every phone the same rise. I haven't made it.

@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { Plate } from '@/components/Listing';
 import { PageIntro, Section } from '@/components/Section';
 import { pageMetadata } from '@/lib/config/metadata';
@@ -10,6 +11,7 @@ export const metadata = pageMetadata('Blog', description, '/blog');
 
 export default function BlogPage() {
   const posts = getPosts();
+  if (posts.length === 0) notFound();
 
   return (
     <>

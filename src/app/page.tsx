@@ -21,6 +21,7 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   const projects = getProjects();
+  const posts = getPosts();
   const [job] = experience;
 
   return (
@@ -107,17 +108,19 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section label="Writing">
-        <PostIndex posts={getPosts().slice(0, 4)} />
-        <div className="more">
-          <Link href="/blog" className="link">
-            All posts{' '}
-            <span className="arr" aria-hidden="true">
-              →
-            </span>
-          </Link>
-        </div>
-      </Section>
+      {posts.length > 0 && (
+        <Section label="Writing">
+          <PostIndex posts={posts.slice(0, 4)} />
+          <div className="more">
+            <Link href="/blog" className="link">
+              All posts{' '}
+              <span className="arr" aria-hidden="true">
+                →
+              </span>
+            </Link>
+          </div>
+        </Section>
+      )}
 
       <Section label="Work with me">
         <p className="lede mt-0!">I take on freelance Unity work where the hard part is the system underneath.</p>

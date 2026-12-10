@@ -2,7 +2,7 @@
 title: "Anyscribe"
 summary: "A fork of the macOS dictation app Dictate Anywhere, to which I added a cloud transcription mode, local LLM cleanup of transcripts, and a small real-time backend."
 year: 2026
-group: "Experiments"
+group: "Apps and tools"
 kind: "macOS app and backend"
 status: "Unfinished prototype"
 stack: ["Swift", "SwiftUI", "Python", "FastAPI", "WebSockets", "Deepgram API", "MLX"]
@@ -10,60 +10,56 @@ image: "/images/anyscribe/cover.jpg"
 imageAlt: "A finger presses a key beside a desktop microphone, beneath a text field containing two rows of dashes and a blue cursor."
 ---
 
-## What I started from
+In push-to-talk dictation, the words most likely to go missing are the last ones. When I let go of the hotkey, the audio for them is still on its way to the transcription service, so the app has to choose between waiting for those words and typing what it already has.
 
-Anyscribe is push-to-talk dictation for macOS. You hold a hotkey, speak, and the transcript is typed into whatever app has focus. It's a fork of Dictate Anywhere by Hooman Askari, which is MIT-licensed, and I kept his copyright in the repo's `LICENSE`. Upstream already had the parts that make dictation work: the global hotkey, offline transcription with NVIDIA Parakeet through FluidAudio, the overlay, and text insertion into other apps.
+Anyscribe began as Dictate Anywhere, Hooman Askari's MIT-licensed macOS app where you hold a hotkey, speak, and the text is typed into whatever app has focus. I added an online mode that streams audio to Deepgram through a small Python server, so the API key never ships inside the app, and a cleanup pass by a small model on the Mac. It runs only on my machine, against the server on localhost. I built it with AI coding agents.
 
-I renamed the app, removed the Sparkle updater and the upstream AI post-processing (which used Apple's FoundationModels), and reorganized the single Xcode project into a monorepo that holds the macOS app, a Python backend, a draft website, and docs. Then I added an online transcription mode, a local model for cleaning up transcripts, and a ring buffer for audio samples.
+## The end of a sentence arrives last
 
-## An online mode that keeps the key on a server
+Deepgram's streaming API sends each stretch of speech twice: an interim guess while I'm talking, then a final version once it has settled. When I release the key, the app sends its remaining audio and a commit message. My server turns that into Deepgram's `Finalize` message, which asks Deepgram to settle whatever audio it still holds. The final text for my last few words exists only after that round trip.
 
-The online mode sends audio to Deepgram. I didn't want the app to ship with a Deepgram API key or ask for one, so the key lives in a small FastAPI backend that sits between the app and Deepgram.
+My first version waited for it. After the commit, the app waited for the server to end the session, with a two-second ceiling. The server in turn waits for the next thing Deepgram sends after `Finalize`, then for 150 ms of quiet, gives up after 1.5 seconds in total, and only then passes the results on to the app.
 
-The client opens a WebSocket at `/v1/realtime/transcribe` and sends a `session.start` JSON frame. Then it streams binary PCM (16-bit, 16 kHz, mono) and ends with `input_audio.commit` to keep the text or `session.cancel` to throw it away. The server replies with `session.started`, then `transcript.partial` and `transcript.final` events that each carry the cumulative `full_text`, and finally `session.ended` with a reason. Audio sent before the handshake, malformed JSON, and a second `session.start` each end the session with an error code.
-
-Deepgram sits behind a provider interface. With no `DEEPGRAM_API_KEY` set, the backend uses a null provider that accepts audio and returns no transcript, so I can test the handshake and the commit and cancel paths without an account. I ran this exchange against a fresh copy of the backend with no key configured: one session that commits, and one that sends audio before the handshake.
+I ran the real server on my Mac with a scripted stand-in for Deepgram that answers `Finalize` after a delay I choose. Each row is the time from the app's commit to the server's end-of-session message, over five runs:
 
 ```text
-> {"type": "session.start"}
-< {"type":"session.started","session_id":"522b5720-abef-453f-ae17-3d30bc70d87b","server_seq":1,"timestamp":"2026-12-10T10:40:31.127439Z","audio":{"encoding":"pcm_s16le","sample_rate_hz":16000,"channels":1}}
-> <3200 bytes of PCM>
-> <3200 bytes of PCM>
-> <3200 bytes of PCM>
-> {"type": "input_audio.commit"}
-< {"type":"session.ended","session_id":"522b5720-abef-453f-ae17-3d30bc70d87b","server_seq":2,"timestamp":"2026-12-10T10:40:31.129591Z","reason":"committed","final_text":null}
-closed 1000
-
-> <3200 bytes of PCM>
-< {"type":"error","session_id":"89851903-1e32-4e8b-a9de-175b7b22b478","server_seq":1,"timestamp":"2026-12-10T10:40:31.141895Z","code":"invalid_handshake","message":"First client message must be session.start before audio is sent.","retryable":false}
-< {"type":"session.ended","session_id":"89851903-1e32-4e8b-a9de-175b7b22b478","server_seq":2,"timestamp":"2026-12-10T10:40:31.141972Z","reason":"error","final_text":null}
-closed 1008
+Finalize answered after    0 ms:    152 to    153 ms
+Finalize answered after  100 ms:    254 to    255 ms
+Finalize answered after  300 ms:    452 to    455 ms
+Finalize answered after  600 ms:    753 to    755 ms
+Finalize answered after 1000 ms:   1153 to   1156 ms
+Finalize answered after  silent:   1501 to   1503 ms
 ```
 
-The Deepgram adapter connects to `nova-3` with interim results, smart formatting, and dictation mode turned on. Deepgram sends each stretch of speech first as interim text and later as a final version. The adapter merges each new segment onto the finalized text, dropping words repeated across the join, so every event holds the whole transcript so far. On commit it sends Deepgram a `Finalize` message, and `CloseStream` when the connection closes.
+The server adds about 150 ms to whatever Deepgram takes. With a two-second ceiling the app got the last words whenever Deepgram answered within about 1.35 seconds, and every dictation paid for the whole round trip between my finger leaving the key and the text appearing. The delays on the left are inputs I picked.
 
-<Figure src="/images/anyscribe/healthz.jpg" alt="The FastAPI documentation page titled Anyscribe Realtime Backend, listing GET / and GET /healthz, with a /healthz request executed and its JSON response showing status ok, environment development, and deepgram_configured false." caption="The backend's generated API page, running locally with no Deepgram key, so /healthz reports deepgram_configured as false." />
+## Trading the last words for speed
 
-The backend has 29 pytest tests covering the HTTP and WebSocket app, the session state machine, and the Deepgram adapter. All 29 pass on a fresh install. A separate probe script tests the Deepgram realtime handshake directly, bypassing the backend.
+That wait is a budget I spend on every dictation, including the ones where the final text would change nothing. So in a later pass I cut it from two seconds to 650 ms, and let the app stop waiting as soon as a final transcript or the end of the session arrives.
 
-## Stopping without losing the last words
+A shorter wait means the final sometimes arrives too late, and that makes the fallback I already had matter more. When the wait ends, the app holds up to four versions of the transcript: the text in the end-of-session message, the last final, the last interim, and what the overlay was showing when the key came up. It keeps the longest. Length is a crude judge, since a long interim guess can beat a shorter, corrected final. Still, if an interim for the last words reached the app before the wait ended, those words survive.
 
-The Swift online engine converts microphone samples to 16-bit PCM and sends them to the backend in fixed-size chunks. Deepgram's final transcript arrives after the audio ends, so on stop the engine sends `input_audio.commit` and waits up to 650 ms for the final transcript. Then it takes the longest of four candidates: the text in `session.ended`, the last final transcript, the last partial, and the live text shown in the overlay. Choosing by length is crude, since a long partial can beat a corrected final, but it keeps the end of a sentence when the final event is late. Cancelling clears the transcript and inserts nothing.
+With the other fixed pauses before the paste trimmed as well, the worst case between releasing the key and pasting went from about 2.3 seconds to about 0.8, before cleanup.
 
-## Cleanup with a local model
+The table shows the new budget is tighter than 650 ms sounds. The server's quiet period uses 150 ms of it, so the final for the last words makes it back only if Deepgram answers within about 500 ms.
 
-I replaced the FoundationModels cleanup with a small Qwen model running through Apple's MLX. The app sets up its own Python virtual environment (with `uv` if it is installed, otherwise `python3`), installs MLX and `mlx-lm`, and downloads `mlx-community/Qwen3.5-0.8B-OptiQ-4bit`, a 4-bit model. A helper process stays running, and the app talks to it with JSON over stdin and stdout.
+## The 650 ms wait often ends at once
 
-The reply is capped at a quarter of the input's character count, between 64 and 384 tokens, and a sanitizer strips `<think>` blocks, code fences, and label prefixes such as "Output:". If the cleaned text comes back empty, the app uses the original transcript.
+The early exit has a flaw. The flag that says "a final has arrived" is set by any final transcript in the session, and nothing clears it between the start of a dictation and the commit. Deepgram marks a stretch of speech final whenever it settles one, including while I'm still talking. So in any dictation long enough to contain one settled stretch, the flag is already set when the key comes up. The wait ends on its first check, and the app closes the connection before the answer to `Finalize` arrives.
 
-A rule-based filler-word pass runs too, and I added an editor for its list. The default list only removes hesitation sounds and short interjections such as "um", "hmm", and "mm-hmm". I left phrases such as "like", "you know", and "I mean" out on purpose, because they can carry meaning, and deciding when they're filler is the LLM cleanup's job.
+I replayed the app's stop logic in Python against the real server, with a stand-in that settles "I wanted to test" early and answers `Finalize` in 300 ms:
 
-## The audio buffer
+```text
+flag as written (sticky): waited    0 ms, inserted: 'I wanted to test the online mode'
+flag reset at commit    : waited  466 ms, inserted: 'I wanted to test the online mode before lunch'
+```
 
-Upstream kept recent samples in a Swift array, so dropping old ones shifted every remaining element. I replaced it with a fixed-capacity ring buffer. Dropping samples now moves a head index, and bulk copies for transcription and the waveform use vDSP from Accelerate.
+As written, the app drops every word after the last interim, which is the case the wait exists for. A short phrase with no settled stretch still gets to wait up to 650 ms for the answer. The fix is small: clear the flag when the commit is sent, or count only finals that arrive after it. The sticky flag is still in the code.
 
-## Where it stands
+## Cleanup can drop a word too
 
-Right now the app and the backend both run only on my machine, with the app pointed at a backend on localhost. I haven't made a signed build or deployed anything, including the draft website. The macOS app has no automated tests, and the backend's tests don't call the real Deepgram service. I built Anyscribe with AI coding agents.
+The cleanup pass on the Mac has the opposite risk, since a model that small can add words or answer the transcript instead of tidying it. Its reply is sanitized before it is pasted, and one sanitizer rule, which collapses a word repeated back to back, turns "She had had enough" into "She had enough".
 
-I've decided on a few things I haven't built yet. A multilingual mode will use a multilingual Deepgram model with `language=multi`, because as far as I can tell Deepgram doesn't support real-time language detection for streaming the way it does for prerecorded audio. The backend doesn't send a language parameter yet. I'm holding the offline improvements until after a public release: starting cleanup before the user stops, better voice activity detection, turning spoken numbers into digits, and custom vocabulary.
+## No real Deepgram numbers yet
+
+None of these numbers come from the real Deepgram. They describe my server's waiting rules with no network in between, and the stop logic was replayed in Python, not run in the Mac app. What I still don't know is how long Deepgram takes to answer `Finalize` in practice.

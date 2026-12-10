@@ -6,52 +6,53 @@ group: "Apps and tools"
 kind: "Browser extension"
 status: "Prototype"
 stack: ["JavaScript", "Chrome Extensions Manifest V3", "OpenRouter API"]
+featured: true
 image: "/images/autogroup-tabs/cover.jpg"
 imageAlt: "Three brackets divide twelve browser tabs into groups of four, with the middle tabs and their bracket outlined in blue."
 ---
 
-AutoGroup Tabs is a background extension that keeps the unpinned tabs in each window in category order: work tabs first, then mail, shopping, AI chats, entertainment, and so on down a list I can edit. If I open a URL that is already open in any window, the new tab closes and the old one comes to the front. On YouTube, Hotstar, and Prime Video it keeps one tab per service in a window and loads the new link into that tab. Typing `ag` and a space in the address bar searches open tabs by title, hostname, and URL.
+Give the first version of my tab sorter a window with 40 links it doesn't recognize, and it sends 40 requests to a language model at the same moment. If the provider is down, it sends the same 40 again every time a tab opens, closes, or navigates.
 
-## Rules first, a model for the leftovers
+AutoGroup Tabs is a Brave extension I load unpacked. I built it with AI coding agents. It keeps each window's unpinned tabs in category order (work, mail, shopping, AI chats, and so on down a list I can edit). Hostname rules are checked first, and a model only sees the tabs the rules can't place.
 
-Hostname rules come first because they are predictable and cost no tokens. Each category is a name and a list of matchers. `github.com` also matches its subdomains, and a trailing dot such as `amazon.` matches any ending, so one entry covers both `amazon.com` and `amazon.co.uk`. The order of the categories is the order of the tabs.
+<Figure src="/images/autogroup-tabs/settings.jpg" alt="The top of the settings page in light mode: heading Tabs, kept in order, a status line reading 9 categories and AI on, a Sort tabs now button, the grouping rules editor on the left and the Smart AI sorting panel on the right." caption="Rules on the left are checked first and cost nothing. Only tabs they miss go to the model on the right." />
 
-<Figure src="/images/autogroup-tabs/rules.jpg" alt="The Grouping rules panel listing nine numbered categories (work, mail, shopping, ai, entertainment, chat, social, docs, news), each with a name field, up and down arrows, a remove button, and a box of hostnames." caption="The nine default categories. Each box lists the hostnames for one category, and the arrows change the order the tabs are sorted in." />
+## Every tab event starts a sort pass
 
-Tabs that no rule matches go into a final "other" bucket. If I turn on AI sorting, the extension sends those tabs to an LLM through OpenRouter or any OpenAI-style chat-completions endpoint, 16 tabs per batch and at most 4 batches at once. A result that names a category is cached for up to 30 days. A link that fails, or comes back as "other", is not asked about again for 6 hours. The cooldown fixed an early problem: unknown sites were sent to the model again on every pass.
+The sort runs as a full pass over the window, 400 ms after any tab opens, changes URL, or closes. A pass works out the whole order before it moves anything, so it needs a category for every tab first. Rules answer at once. The model is slower, costs tokens, and sometimes doesn't answer.
 
-New tabs get placed twice. As soon as a tab opens, a quick pass uses the hostname rules alone to drop it into its category's slot. A debounced full pass, which may call the model, follows 400 ms later.
+My first version resolved each tab on its own, for all tabs in parallel: check the rules, check a cache keyed by hostname, and ask the model otherwise. Nothing limited how many requests ran at once, nothing timed out, and a failed request left nothing in the cache, so the next pass asked again.
 
-## What the model sees
+I loaded three versions of the service worker in Node against a fake browser API and a fake provider that answers after 300 ms. The window has 12 GitHub tabs and 40 unfamiliar links, two pages on each of 20 sites. Each row counts requests per pass:
 
-Each tab is cut down to three things before it leaves the browser: the hostname, the decoded path (at most 96 characters), and the page title (at most 120). Page content is never read, and query strings and fragments are stripped before sending, which a unit test checks. The system prompt also tells the model that tab metadata is untrusted and that it must not follow instructions found in it.
+```text
+                          provider answers   provider returns HTTP 500
+                          pass 1             pass 1   pass 2   pass 3
+First, one per tab        40                 40       40       40
+July, batched by host      2                  4        0        0
+Now, batched by link       3                  6        0        0
+```
 
-Earlier versions cached results by hostname. The current code caches by link, using host, path, and title as the key, so two articles on one review site can land in different categories. The title is lowercased and a leading unread count such as `(12)` is removed, so a page that gains a count in its title still finds its cached entry.
+In the first version every one of those 40 requests was in flight at once. With a provider that never answers, the first pass never finished, and the second added 40 more, leaving 80 open.
 
-## When the model answers badly
+## Ask once per link, and remember failures too
 
-The prompt asks for bare JSON, and the parser is written for replies that ignore that. It accepts an array or an object, inside fences or prose, and ignores any category I have not defined. If nothing usable comes back, the batch is retried once with stricter instructions, and whatever is still missing becomes "other". A rate-limit response (HTTP 429) gets one retry that honors `Retry-After`.
+In July I rebuilt the pass in two phases, so a slow or hung provider can't stall it and a fresh window doesn't fire dozens of calls at once. First, rules and the cache place what they can, and the leftovers are collected with duplicates merged. Then those go to the model 16 per request, at most 4 requests at a time, each cut off after 12 seconds. The reply names a category for each row, and anything missing becomes "other".
 
-Every request has a 12 second timeout, because each pass waits for all of its classifications and one slow provider would stall it. When a request fails, the toolbar icon shows a `!` badge and the settings page shows the last error. A 404 or "No endpoints found" from OpenRouter means the model ID is wrong or retired.
+The change that mattered most is that each link goes into one batch per pass, and whatever comes back is stored, even a failure, so the next pass doesn't ask again. A real category is kept for up to 30 days. A failure or an "other" is kept for 6 hours, which is why passes 2 and 3 above send nothing while the provider is down.
 
-<Figure src="/images/autogroup-tabs/ai-error.jpg" alt="The lower half of the Smart AI sorting panel in dark mode: model field set to meta-llama/llama-3.1-8b-instruct:free, a content cache of 500, Test connection and Clear content cache buttons, and a red line reading Last AI sorting error: Provider returned HTTP 404." caption="The AI panel in dark mode, with the last error at the bottom. For this capture I fed it the extension's own HTTP 404 message." />
+The catch is that one timeout parks every link in that batch at the end of the strip for 6 hours, unless I clear the cache from the settings page. When a request fails, the toolbar icon shows a "!" and the settings page shows the last error.
 
-## Sorting without tab groups
+<Figure src="/images/autogroup-tabs/ai-error.jpg" alt="The lower half of the Smart AI sorting panel in dark mode: model field, content cache of 500, Test connection and Clear content cache buttons, and a red line reading Last AI sorting error: Provider returned HTTP 404." caption="Failures surface here and as a badge on the toolbar icon, since a parked link otherwise looks like a link the model called other." />
 
-The first version, from April 2, 2026, put each category with two or more tabs into a Chrome tab group. Two days later I switched to ordering tabs in the strip, so that a category doesn't disappear when its tabs close. The extension now removes tab groups after each pass. That includes groups made by hand among unpinned tabs: if you group tabs yourself, the next pass ungroups them. Pinned tabs are left alone.
+The July and current failure counts in the table are double what they should be. When a reply can't be parsed, the batch is sent once more with stricter instructions. But the retry only checks whether parsing produced anything, and a failed request gives the parser nothing to parse, so the stricter retry also fires after a 500 or a timeout. That doubles the requests and stretches a pass against a silent provider to 24 seconds, when one 12-second wait would do. That's still in the code.
 
-Passes run one at a time per window. A timer, the "Sort tabs now" button, and the startup sweep can all start one, and a request that arrives mid-pass sets a flag for a single rerun.
+## Keying by link means paying for titles
 
-## The settings page
+Later I changed the cache key from the hostname to the hostname, path, and title, so two articles on one review site can land in different categories. Only those three go out, with query strings and fragments dropped before anything is sent.
 
-One HTML page serves both entry points. I wanted the action I use most to come first, and I use the popup and the full options page for different things. At popup width the page shows only the category count, AI status, "Sort tabs now", and a link to the full settings. I took these screenshots outside the installed extension, on a local test server with the browser APIs stubbed and sample settings.
+That makes a link whose title changes a new link. A pass starts on a URL change, and a title arriving later doesn't start one. If the page has no title 400 ms after navigation, the link is sent with the title "untitled", the model's answer is cached under that key, and the next pass that sees the real title asks again. In the harness, 40 links with empty titles took 3 requests, and 3 more once the titles appeared. The key does ignore a leading unread count such as "(12)", which covers one common kind of title change. I haven't measured how often Brave has no title at 400 ms.
 
-<Figure src="/images/autogroup-tabs/popup.jpg" alt="The compact popup: heading Tabs, kept in order, the line 9 categories and AI on, a blue Sort tabs now button, and an Open full settings button." caption="The popup layout keeps only the status line and two buttons." />
+## What the numbers don't cover
 
-The full page adds the rules editor (add, rename, reorder, remove, and restore defaults) and the AI settings, including a Test connection button. Saving the rules cleans them up (lowercase, no duplicates, and no empty rows) and re-sorts open windows. It follows the system light or dark theme.
-
-<Figure src="/images/autogroup-tabs/settings.jpg" alt="The full settings page in light mode: heading Tabs, kept in order, a status line reading 9 categories and AI on, a Sort tabs now button, the grouping rules editor on the left and the Smart AI sorting panel on the right." caption="The full settings page in light mode, with the rules editor on the left and the AI settings on the right." />
-
-## Where it stands
-
-It's a working prototype at version 0.4.0 that I load unpacked in Brave. It isn't in any extension store and has no public repository. Much of the latest work, including the per-link cache and the tests, is still uncommitted. Four unit tests cover the link payload, the cache key, and the reply parser in `classification.js`, and they pass under `node --test`. The tab sorting, duplicate handling, and AI calls have no automated tests. The manifest asks for access to every `https://` host so that custom AI endpoints work. I built it with AI coding agents.
+All of these numbers come from the extension's own code running in Node 24 on my Mac against fakes, with simulated tab events. I haven't measured a real provider's latency or how well a free model sorts my tabs. I haven't decided whether a failure should share the 6-hour cooldown with a real "other", or be retried sooner.

@@ -4,18 +4,16 @@ import { pageMetadata } from '@/lib/config/metadata';
 import { getProjects } from '@/lib/content';
 
 const description =
-  'Things I have built: my own apps and tools, work on conversational AI and XR, games, machine-learning projects, and research.';
+  'Things I have built: my own apps and tools, work on conversational AI and XR, games, and machine learning.';
 
 export const metadata = pageMetadata('Projects', description, '/projects');
 
 // The order the groups appear in. A group not listed here is added at the end.
 const groupOrder = [
   'Apps and tools',
-  'Experiments',
   'Conversational AI and XR',
   'Games',
   'Machine learning',
-  'Publications',
 ];
 
 export default function ProjectsPage() {
@@ -37,7 +35,7 @@ export default function ProjectsPage() {
       >
         <p className="lede">{description}</p>
         <p className="body">
-          The 2026 apps, tools, and experiments are personal prototypes. I built them with AI coding agents, and each
+          The 2026 apps and tools are personal prototypes. I built them with AI coding agents, and each
           write-up says what works and what is still untested.
         </p>
       </PageIntro>

@@ -1,3 +1,4 @@
+import { getPosts } from '@/lib/content';
 import { site } from '@/lib/data/site';
 
 export function Footer() {
@@ -8,7 +9,7 @@ export function Footer() {
           © {new Date().getFullYear()} {site.name}
         </p>
         <ul>
-          {[...site.links, { label: 'RSS', href: '/feed.xml' }].map(({ label, href }) => (
+          {[...site.links, ...(getPosts().length ? [{ label: 'RSS', href: '/feed.xml' }] : [])].map(({ label, href }) => (
             <li key={href}>
               <a href={href}>{label}</a>
             </li>

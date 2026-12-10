@@ -11,13 +11,10 @@ export default function NotFound() {
         <Link href="/" className="link">
           home page
         </Link>
-        , the{' '}
+{' '}
+        or the{' '}
         <Link href="/projects" className="link">
           projects
-        </Link>{' '}
-        or the{' '}
-        <Link href="/blog" className="link">
-          blog
         </Link>
         .
       </p>
