@@ -1,0 +1,31 @@
+---
+title: "Beatrex Ball"
+summary: "A hyper-casual Android game made in Unity: drag to steer a bouncing ball up an endless run of stairs while an EDM or lo-fi track plays."
+year: 2020
+group: "Games"
+kind: "Android game"
+stack: ["Unity", "C#", "Android"]
+url: "https://rishavnathpati.itch.io/beatrex-ball-musync"
+repo: "https://github.com/rishavnathpati/Beatrex_Ball_MuSync-Unity-Android"
+---
+
+## How it plays
+
+You drag a finger sideways to steer the ball, and it bounces whenever it lands on a stair while falling. The stairs spawn at random positions as you climb. After the first 30 stairs, about two in nine are spiked, and two spiked stairs never come in a row. Touching spikes ends the run. Falling off the bottom of the screen ends it too, and in that case the respawn button does not appear.
+
+Each bounce scores a point, and every 60 points the game speeds up a little. Orbs appear above the 20th stair, and every tenth orb launches the ball upward with ten points on top. Every 150 stairs a vortex spawns. Flying into it switches to a second camera with a glitch effect for ten seconds, during which spikes do no damage and each bounce scores double.
+
+<Shots>
+![Beatrex Ball main menu with Start, Options, and Quit buttons](/images/beatrex-ball/menu.png)
+![Gameplay at a score of 10: the ball arcs between floating stairs above a spectrum visualizer](/images/beatrex-ball/gameplay-1.png)
+![Gameplay at a score of 27, with spiked hazards beside the stairs](/images/beatrex-ball/gameplay-2.png)
+![Music style menu with Lo-Fi and EDM options](/images/beatrex-ball/music-select.png)
+</Shots>
+
+## The music
+
+The Options menu has a choice of EDM or lo-fi. Each style has its own backdrop and five tracks, and the game picks one at random. The bars along the bottom of the play field come from `AudioSource.GetSpectrumData`: 64 samples of the playing track, read every physics step and smoothed into bar heights. On every bounce the background takes a new random hue, and the bars take the hue at the other end of the scale (one minus the background hue) at half opacity. The high score and the five free respawns are saved in `PlayerPrefs` between runs.
+
+## Moving it to Unity 6
+
+I made the game in June 2020 in Unity 2019.3, with Unity Ads and a Google Play Games leaderboard. In February 2026 I started moving it to Unity 6. So far I've removed the ads package and the Google Play Games plugin and moved the project to editor version 6000.4.3f1. Next I need to open it in the editor and check that the menu, a run, the orb boost, game over, and respawn all still work.

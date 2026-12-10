@@ -1,0 +1,69 @@
+---
+title: "Anyscribe"
+summary: "A fork of the macOS dictation app Dictate Anywhere, to which I added a cloud transcription mode, local LLM cleanup of transcripts, and a small real-time backend."
+year: 2026
+group: "Experiments"
+kind: "macOS app and backend"
+status: "Unfinished prototype"
+stack: ["Swift", "SwiftUI", "Python", "FastAPI", "WebSockets", "Deepgram API", "MLX"]
+image: "/images/anyscribe/cover.jpg"
+imageAlt: "A finger presses a key beside a desktop microphone, beneath a text field containing two rows of dashes and a blue cursor."
+---
+
+## What I started from
+
+Anyscribe is push-to-talk dictation for macOS. You hold a hotkey, speak, and the transcript is typed into whatever app has focus. It's a fork of Dictate Anywhere by Hooman Askari, which is MIT-licensed, and I kept his copyright in the repo's `LICENSE`. Upstream already had the parts that make dictation work: the global hotkey, offline transcription with NVIDIA Parakeet through FluidAudio, the overlay, and text insertion into other apps.
+
+I renamed the app, removed the Sparkle updater and the upstream AI post-processing (which used Apple's FoundationModels), and reorganized the single Xcode project into a monorepo that holds the macOS app, a Python backend, a draft website, and docs. Then I added an online transcription mode, a local model for cleaning up transcripts, and a ring buffer for audio samples.
+
+## An online mode that keeps the key on a server
+
+The online mode sends audio to Deepgram. I didn't want the app to ship with a Deepgram API key or ask for one, so the key lives in a small FastAPI backend that sits between the app and Deepgram.
+
+The client opens a WebSocket at `/v1/realtime/transcribe` and sends a `session.start` JSON frame. Then it streams binary PCM (16-bit, 16 kHz, mono) and ends with `input_audio.commit` to keep the text or `session.cancel` to throw it away. The server replies with `session.started`, then `transcript.partial` and `transcript.final` events that each carry the cumulative `full_text`, and finally `session.ended` with a reason. Audio sent before the handshake, malformed JSON, and a second `session.start` each end the session with an error code.
+
+Deepgram sits behind a provider interface. With no `DEEPGRAM_API_KEY` set, the backend uses a null provider that accepts audio and returns no transcript, so I can test the handshake and the commit and cancel paths without an account. I ran this exchange against a fresh copy of the backend with no key configured: one session that commits, and one that sends audio before the handshake.
+
+```text
+> {"type": "session.start"}
+< {"type":"session.started","session_id":"522b5720-abef-453f-ae17-3d30bc70d87b","server_seq":1,"timestamp":"2026-12-10T10:40:31.127439Z","audio":{"encoding":"pcm_s16le","sample_rate_hz":16000,"channels":1}}
+> <3200 bytes of PCM>
+> <3200 bytes of PCM>
+> <3200 bytes of PCM>
+> {"type": "input_audio.commit"}
+< {"type":"session.ended","session_id":"522b5720-abef-453f-ae17-3d30bc70d87b","server_seq":2,"timestamp":"2026-12-10T10:40:31.129591Z","reason":"committed","final_text":null}
+closed 1000
+
+> <3200 bytes of PCM>
+< {"type":"error","session_id":"89851903-1e32-4e8b-a9de-175b7b22b478","server_seq":1,"timestamp":"2026-12-10T10:40:31.141895Z","code":"invalid_handshake","message":"First client message must be session.start before audio is sent.","retryable":false}
+< {"type":"session.ended","session_id":"89851903-1e32-4e8b-a9de-175b7b22b478","server_seq":2,"timestamp":"2026-12-10T10:40:31.141972Z","reason":"error","final_text":null}
+closed 1008
+```
+
+The Deepgram adapter connects to `nova-3` with interim results, smart formatting, and dictation mode turned on. Deepgram sends each stretch of speech first as interim text and later as a final version. The adapter merges each new segment onto the finalized text, dropping words repeated across the join, so every event holds the whole transcript so far. On commit it sends Deepgram a `Finalize` message, and `CloseStream` when the connection closes.
+
+<Figure src="/images/anyscribe/healthz.jpg" alt="The FastAPI documentation page titled Anyscribe Realtime Backend, listing GET / and GET /healthz, with a /healthz request executed and its JSON response showing status ok, environment development, and deepgram_configured false." caption="The backend's generated API page, running locally with no Deepgram key, so /healthz reports deepgram_configured as false." />
+
+The backend has 29 pytest tests covering the HTTP and WebSocket app, the session state machine, and the Deepgram adapter. All 29 pass on a fresh install. A separate probe script tests the Deepgram realtime handshake directly, bypassing the backend.
+
+## Stopping without losing the last words
+
+The Swift online engine converts microphone samples to 16-bit PCM and sends them to the backend in fixed-size chunks. Deepgram's final transcript arrives after the audio ends, so on stop the engine sends `input_audio.commit` and waits up to 650 ms for the final transcript. Then it takes the longest of four candidates: the text in `session.ended`, the last final transcript, the last partial, and the live text shown in the overlay. Choosing by length is crude, since a long partial can beat a corrected final, but it keeps the end of a sentence when the final event is late. Cancelling clears the transcript and inserts nothing.
+
+## Cleanup with a local model
+
+I replaced the FoundationModels cleanup with a small Qwen model running through Apple's MLX. The app sets up its own Python virtual environment (with `uv` if it is installed, otherwise `python3`), installs MLX and `mlx-lm`, and downloads `mlx-community/Qwen3.5-0.8B-OptiQ-4bit`, a 4-bit model. A helper process stays running, and the app talks to it with JSON over stdin and stdout.
+
+The reply is capped at a quarter of the input's character count, between 64 and 384 tokens, and a sanitizer strips `<think>` blocks, code fences, and label prefixes such as "Output:". If the cleaned text comes back empty, the app uses the original transcript.
+
+A rule-based filler-word pass runs too, and I added an editor for its list. The default list only removes hesitation sounds and short interjections such as "um", "hmm", and "mm-hmm". I left phrases such as "like", "you know", and "I mean" out on purpose, because they can carry meaning, and deciding when they're filler is the LLM cleanup's job.
+
+## The audio buffer
+
+Upstream kept recent samples in a Swift array, so dropping old ones shifted every remaining element. I replaced it with a fixed-capacity ring buffer. Dropping samples now moves a head index, and bulk copies for transcription and the waveform use vDSP from Accelerate.
+
+## Where it stands
+
+Right now the app and the backend both run only on my machine, with the app pointed at a backend on localhost. I haven't made a signed build or deployed anything, including the draft website. The macOS app has no automated tests, and the backend's tests don't call the real Deepgram service. I built Anyscribe with AI coding agents.
+
+I've decided on a few things I haven't built yet. A multilingual mode will use a multilingual Deepgram model with `language=multi`, because as far as I can tell Deepgram doesn't support real-time language detection for streaming the way it does for prerecorded audio. The backend doesn't send a language parameter yet. I'm holding the offline improvements until after a public release: starting cleanup before the user stops, better voice activity detection, turning spoken numbers into digits, and custom vocabulary.

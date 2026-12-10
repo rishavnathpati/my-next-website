@@ -1,43 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { siteUrl } from '@/lib/config/metadata';
-import { getSortedPostsData } from '@/lib/blog';
-import { portfolioItems } from '@/lib/data/portfolio';
+import { getPosts, getProjects } from '@/lib/content';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticEntries: MetadataRoute.Sitemap = [
-    {
-      url: `${siteUrl}`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 1,
-    },
-    {
-      url: `${siteUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/portfolio`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
+  return [
+    ...['', '/projects', '/blog', '/about', '/hire'].map((path) => ({ url: `${siteUrl}${path}` })),
+    ...getProjects()
+      .filter((project) => project.content)
+      .map(({ slug }) => ({ url: `${siteUrl}/projects/${slug}` })),
+    ...getPosts().map(({ slug, date }) => ({ url: `${siteUrl}/blog/${slug}`, lastModified: date })),
   ];
-
-  const portfolioEntries: MetadataRoute.Sitemap = portfolioItems.map((item) => ({
-    url: `${siteUrl}/portfolio/${item.slug}`,
-    lastModified: item.date ? new Date(item.date) : new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  }));
-
-  const blogEntries: MetadataRoute.Sitemap = getSortedPostsData().map((post) => ({
-    url: `${siteUrl}/blog/${post.slug}`,
-    lastModified: post.date ? new Date(post.date) : new Date(),
-    changeFrequency: 'weekly',
-    priority: 0.7,
-  }));
-
-  return [...staticEntries, ...portfolioEntries, ...blogEntries];
 }

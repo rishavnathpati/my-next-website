@@ -1,0 +1,27 @@
+---
+title: "Quest 3 NPC playtest lab"
+summary: "A Quest 3 test space in my home office where I try out how people talk to AI characters before those characters go into demos."
+year: 2024
+group: "Conversational AI and XR"
+kind: "XR prototype"
+stack: ["Unity", "Quest 3", "XR Interaction Toolkit", "AI NPCs", "Playtesting"]
+featured: true
+image: "/images/quest-3-npc-lab/cover.jpg"
+imageAlt: "A room viewed from above contains a headset wearer and three circled figures, with the figure inside the wearer’s cone of vision ringed in blue."
+---
+
+## Why I set it up
+
+I wanted somewhere to test AI character interactions before they went into demos, so I set up a Quest 3 test space in my home office. The scene is lightweight: Unity's XR Interaction Toolkit, the Convai SDK, and Cinemachine rigs with lighting cues that keep each character's silhouette readable. I use it to see how people move, look, and talk to virtual characters.
+
+## Reacting before the player speaks
+
+The characters combine gaze, proximity, and head-nod cues, so they react before the player says anything. A character turns and greets you based on the path you walk, instead of firing a greeting when you cross a trigger box. If you look away, it backs off and re-centers. If you hold eye contact, it leans into the conversation.
+
+I also test latency: I run the same dialogue at 80 ms and at 200 ms to see how much delay the headset can hide.
+
+## Recording what happens
+
+I record playtests in the headset to see how the characters come across and to tune their behavior. Logs stream over WebSocket to a CLI: transcripts, latency, and posture changes. Its `playtest mark` command tags the current transcript line and captures a screenshot, so designers can flag an awkward moment as it happens. A persona swapper lets writers try several character briefs without reloading the scene, and every interjection goes to a notes file.
+
+I wrote up the setup and what I test in more detail in my [playtest notes](/blog/quest-3-playtest-log). The speech and latency work behind these characters is on the [Convai Unity speech client](/projects/convai-integration) page.

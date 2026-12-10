@@ -1,19 +1,27 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  compress: true,
   poweredByHeader: false,
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'placehold.co',
-        port: '',
-        pathname: '/**',
-      },
-    ],
     formats: ['image/avif', 'image/webp'],
-    deviceSizes: [640, 750, 828, 1080, 1200],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256],
+  },
+  async redirects() {
+    return [
+      // Old URLs. Projects that still have a page keep their slug; the rest go to the list.
+      {
+        source: '/portfolio/:slug(convai-integration|quest-3-npc-lab|hand-gesture-gui|beatrex-ball)',
+        destination: '/projects/:slug',
+        permanent: true,
+      },
+      { source: '/portfolio/:path*', destination: '/projects', permanent: true },
+      {
+        source: '/blog/:slug(terminal-portfolio-enhancements|hierarchy-focus-improvements)',
+        destination: '/blog',
+        permanent: true,
+      },
+      // The old site linked to a CV file that is no longer kept here.
+      { source: '/cv.pdf', destination: '/about', permanent: true },
+    ];
   },
 };
+
 export default nextConfig;

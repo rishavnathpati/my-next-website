@@ -1,36 +1,12 @@
-export interface AboutData {
-  summary: string;
-  paragraphs: string[];
-  competencies: Competency[];
-}
+const paragraphs = [
+  'At Convai, I take systems from research prototypes to production Unity integrations. I work on streaming speech, tune prompts and memory so characters behave consistently, build debugging tools for designers, and keep latency low on Quest.',
+  "I run VR experiments on Quest 3 to test how people move, look, and talk to virtual characters. Lately I've been working on reactive body language, gaze cues, and proximity cues.",
+  'When a project needs supporting code, I write small Python services, CLIs, and Android helpers, and I document them so designers and engineers can use them on their own.',
+];
 
-export interface Competency {
-  text: string;
-}
-
-export const aboutData: AboutData = {
-  summary: "I build AI-driven NPCs, speech systems, and VR character interaction in Unity for real-time products.",
-  paragraphs: [
-    "I build Unity systems for conversational NPCs and VR interaction. That includes speech pipelines, behavior systems, and performance work that holds up in production, not just demos.",
-    "At Convai, I move systems from research prototypes to production Unity integrations. I handle streaming speech, prompt and memory tuning for consistent character behavior, build debugging tools for designers, and keep latency within Quest budgets.",
-    "I run VR and Quest 3 experiments to test how people move, look, and talk to virtual characters. Recent work includes reactive body language, gaze and proximity cues, and network-friendly interaction systems that stay responsive on standalone headsets.",
-    "When a project needs glue code, I build lightweight Python services, CLIs, and Android helpers that keep the main experience focused. I also document and package tools so designers and engineers can use them without hand-holding."
-  ],
-  competencies: [
-    {
-      text: "Real-time interaction in Unity: speech, AI NPCs, VR, and networking"
-    },
-    {
-      text: "Rapid prototyping while keeping long-term maintainability"
-    },
-    {
-      text: "Performance-minded development for mobile and VR platforms"
-    },
-    {
-      text: "Tooling and editor UX for developers and content creators"
-    },
-    {
-      text: "Glue code: small Python backends, CLIs, and integrations when needed"
-    }
-  ]
+export const about = {
+  headline: 'I build AI-driven NPCs, speech systems, and VR character interaction in Unity.',
+  // The home page leads with this one; the About page shows all three.
+  intro: paragraphs[0],
+  paragraphs,
 };

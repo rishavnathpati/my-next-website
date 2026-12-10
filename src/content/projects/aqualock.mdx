@@ -1,0 +1,51 @@
+---
+title: "AquaLock"
+summary: "An unfinished Flutter and Kotlin Android app that covers the phone with a full-screen lock on a timer, meant to unlock when the camera sees a bottle or cup."
+year: 2026
+group: "Experiments"
+kind: "Android app"
+status: "Unfinished prototype"
+stack: ["Flutter", "Dart", "Kotlin", "CameraX", "TensorFlow Lite"]
+image: "/images/aqualock/cover.jpg"
+imageAlt: "A dotted line connects a glass two-thirds full of blue water to an upright phone displaying a padlock."
+---
+
+AquaLock is a hydration reminder with deliberate friction. A background timer counts down from your last drink, and when it runs out a full-screen lock appears over whatever app is open. The lock shows a live view from the back camera. You capture a frame, an on-device detection model looks for a bottle or a cup, and a match records the drink, adds one to a streak counter, and closes the lock. The interval is two hours in a release build and one minute in a debug build.
+
+<Shots>
+![The AquaLock home screen: a card reading "Next lock" with a 54 second countdown, tiles for a drink streak of 0 and a last drink of "Just now", and a "Trigger lock now" button at the bottom.](/images/aqualock/home.jpg)
+![The lock screen covering the phone: a live camera view of the emulator's test room with a bookshelf and a television, framed by a rounded outline, the hint "Keep the container visible and close." and a "Capture to unlock" button.](/images/aqualock/lock-screen.jpg)
+![The same lock screen after a capture with no bottle or cup in view: the button now reads "Try again" and the message below says "Try again with the bottle or cup fully in frame."](/images/aqualock/no-match.jpg)
+</Shots>
+
+I took these with the debug build on an Android emulator. The camera feed is the emulator's built-in test scene, a rendered room with no bottle in it, which is why the third screen shows a rejection.
+
+## One owner for the overlay window
+
+The first version drew the lock with a Flutter overlay plugin, and it got stuck. Tapping the test unlock button recorded the drink, but the screen hung on "Unlocking..." and never closed. There were two causes. The plugin's close method is registered only in the Flutter engine the plugin attached to, and the lock runs in its own separate engine, so a close call from the lock screen did nothing. On the ColorOS test phone the plugin could also stack several overlay windows while reporting that none were active, so polling from Dart could not tell what was on screen.
+
+I fixed it by moving the overlay's lifecycle into native Android code. One Kotlin foreground service, `AquaLockTimerService`, reads the last drink time from shared preferences every two seconds and decides whether the lock is due. A second service, `AquaLockOverlayService`, is the only code that adds or removes the window, and it refuses to show a second one while the first is up. The lock screen records the drink and then asks that service to close. After this change, two full show, unlock, and close cycles worked on the phone. An accessibility service that used to push the lock back on screen is now registered but does nothing, because it was the source of duplicate stacked lock screens.
+
+The catch is that the due check now lives in Kotlin, while the unit tests cover a Dart version of the same rule that the running app never calls.
+
+## A camera under a transparent Flutter view
+
+The lock window is a native `FrameLayout` holding two layers: a CameraX `PreviewView` at the bottom and a `FlutterView` with a transparent texture on top, so the Flutter interface draws over the live picture. CameraX binds to a lifecycle, and a service has none, so the overlay service implements `LifecycleOwner` itself. A method channel gives the Dart side three calls: capture a frame, restart the camera, close the window. "Capture" copies the current preview bitmap, scales it to at most 640 pixels on the long side, and saves it as a JPEG for the detector.
+
+## Detection by label name
+
+Detection uses EfficientDet-Lite0, a pretrained TensorFlow Lite model, at its native 320 by 320 input. I had originally given it class indices for bottle and cup, and they were wrong for this model. The labels file now comes from the model's own metadata, and results are filtered by the names `bottle` and `cup`. Image decoding and resizing run in a background isolate, and inference runs through `tflite_flutter`'s isolate interpreter, so both stay off the UI isolate.
+
+I haven't calibrated the detector. The confidence floor in `constants.dart` is 0.20, marked as temporary, so any bottle- or cup-like object in frame passes, and a match does not prove that anyone drank. The current source also runs a second model, a MobileNet classifier, on every capture, but its output is only written to the log.
+
+On the emulator, the timer raised the lock about a minute after launch, the camera started, and a capture went through detection. The model's best guesses for the test room were a TV at 0.26 and a sports ball at 0.18, so the lock stayed up and showed its retry message. The scene has no bottle or cup, so I still haven't seen a detection match close the lock.
+
+## Two Android problems
+
+On the Android 16 test phone the system killed the app because the timer service posted its notification before the notification channel existed. A custom `Application` class now creates the channel in `onCreate`. The build had its own problem: `tflite_flutter` shipped with mismatched Java and Kotlin targets, so the Gradle setup forces JVM 17 on every subproject.
+
+## Where it stands
+
+AquaLock is unfinished and unreleased, and release builds are still signed with the debug key.
+
+I've checked the lock, timer, and overlay cycle on one phone. The camera-and-detection unlock is written, but I haven't tested it on a device. On the emulator, capture and detection ran as far as a rejection. In an earlier test build the lock could be escaped through the bottom edge of the screen and the notification shade. I've sized the overlay window to cover the status and navigation bars, but I haven't tested that fix on a phone. On the emulator the top of the lock's header sits under the status bar, as the screenshots show. I built AquaLock with AI coding agents.

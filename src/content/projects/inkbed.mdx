@@ -1,0 +1,52 @@
+---
+title: "Inkbed"
+summary: "A browser app that turns SVG drawings and photos into checked G-code for a Bambu Lab A1 or A1 mini drawing with a pen clamped to its toolhead."
+year: 2026
+group: "Apps and tools"
+kind: "Web app"
+status: "Prototype"
+stack: ["TypeScript", "React", "Vite", "Web Workers", "d3-delaunay"]
+featured: true
+image: "/images/inkbed/cover.jpg"
+imageAlt: "A pen clamped to an open-frame desktop printer draws a blue spiral on a sheet of paper."
+---
+
+I have a Bambu Lab A1, and I wanted it to draw on paper with a pen. Inkbed is the app I'm building for that. It's meant for a hobbyist with no CNC or image-processing background. I'm the first user, and I'll test it on my own A1 before anyone else tries it. You drop in an SVG, PNG, or JPEG, pick a paper size, place the drawing over a true-scale view of the printer bed, set up the pen, and download a plain `.gcode` file to copy to the printer's microSD card. Everything runs in the browser. Nothing is uploaded, and the built app is a folder of static files.
+
+<Figure src="/images/inkbed/workspace.jpg" alt="The Inkbed window with a two-color rosette on A5 paper on the printer bed. The left panel holds line settings and the two colors to draw, the right panel shows the pen position, job size, a 4 minute time estimate, a pen-change warning, and three passed checks, with the download button below." caption="A two-color drawing part way through playback: the checks warn that the second pen sits 2.6 mm higher, and three checks pass." />
+
+## The preview is read from the file
+
+The table view, the time estimate, and the live X, Y, and Z readout all come from reading the finished G-code back. None of them is drawn from the artwork, so the preview shows what the file will tell the printer to do. I set one rule for the app: it never offers a download that its own checker would reject.
+
+A second reader, kept apart from the writer, checks the same text before the download unlocks. It blocks the file and says why if a move leaves the printer's travel, the pen touches down outside the paper's margin, the nozzle goes below the fitted pen's drawing height, anything moves before homing, or the printer homes a second time once a pen is in. Any command missing from a short allowlist is refused, and a heater command passes only when it turns the heater off.
+
+<Figure src="/images/inkbed/blocked.jpg" alt="A sheet of A5 paper placed off the right edge of the printer plate, hatched where the pen cannot reach. The checks panel says the pen cannot reach any part of the paper inside its blank border and names the settings that fix it, and the grayed-out download button says the file unlocks once the problems are cleared." caption="With the sheet off the plate, the checker names the problem and the settings that fix it, and the download stays locked." />
+
+The checker also refuses any line that is spelled differently from the way the app writes it: lower-case letters, bracketed comments, checksums, two commands on one line, or a letter the app never uses. The checker's own reader forgives a lot. Printer firmware may not, and a line the two read differently could hide a move from the check. So every file has to match the app's exact spelling.
+
+## Fitting the pen
+
+The A1 finds its height by touching the bare nozzle to the plate, so a pen sticking out below the nozzle would be driven into the bed. That's why every file starts with no pen fitted. It lifts, homes, turns bed compensation off, moves over the paper, and stops while you slide the pen down until it touches the paper and clamp it.
+
+That stop defaults to a timed wait of 60 seconds. There's also a setting that makes the printer wait for its Resume button (`M400 U1`) instead. I don't know yet how the A1 behaves during that kind of pause, or where the nozzle touches the plate during homing, so the timed wait stays the default until I've tried both on the printer. When the Resume option is on, the file restates its height and position after the pause, since the printer may have moved the head while it waited.
+
+<Figure src="/images/inkbed/pen.jpg" alt="The Pen panel open: a holder menu set to My own holder, a choice between setting the pen depth yourself or letting the holder set it, fields for drawing height, lift, and press, and fields for how far the pen tip sits right of and behind the nozzle." caption="The pen setup, where the press and lift settings explain the 2.6 mm clearance in plain words." />
+
+Multi-color drawings can stop again before each later color. The new pen is lowered to touch the paper while the head sits at travel height, so each later pen draws higher than the one before by the lift minus the press: 2.6 mm with the default settings. The code tracks each pen at its own height, so the preview and the checks stay correct, and the checks panel warns how much further down the holder must let each new pen reach.
+
+## Photos into lines
+
+Photos can be redrawn in eight styles: squiggle, hatching, stipple, single line, sketch, line art, outline, and spiral. Each tile in the style panel previews your own picture in that style. Stipple uses weighted Voronoi stippling with Lloyd relaxation on `d3-delaunay`. Single line orders the stipple points into one continuous path, and line art thins the image with the Zhang-Suen algorithm. A stroke optimizer then reorders lines to cut pen-up travel within a fixed work budget.
+
+<Figure src="/images/inkbed/stipple.jpg" alt="The built-in sphere sample drawn as stipple dots on A5 paper, with tiles previewing all eight styles on the left and a job of 5,784 dots and 54 minutes on the right." caption="Stipple taps the pen once per dot, so the sample sphere becomes 5,784 lifts and a 54 minute job." />
+
+The engine is plain TypeScript with no browser APIs and runs in a Web Worker. The worker caches the traced artwork and the placed job separately, so changing a setting that comes after tracing does not trace the image again. Every control's range lives in one file, and settings restored from browser storage are clamped to those ranges.
+
+## Where it stands
+
+<Figure src="/images/inkbed/guide.jpg" alt="The first-run guide open beside the table view, with numbered steps: lay the paper, do a dry run with no pen, learn the pen stop, and run a placement test with the pen." caption="The first-run guide hands out a dry-run file and a placement test before the first real plot." />
+
+It began in April 2026 as a Python app in Streamlit, which could call the external `svg2gcode` tool or use its own writer. In December 2026 I rebuilt it as this TypeScript web app with its own SVG-to-polyline code and G-code writer, and removed the Python version. "Inkbed" is a working name.
+
+The app builds and runs, and the files pass its own checks. I haven't run one on a real printer yet, so the first-run guide asks for a dry run with no pen and a placement test before any real drawing. The offsets in the "front pen module" preset are guesses, and the app isn't online anywhere. I built it with AI coding agents.

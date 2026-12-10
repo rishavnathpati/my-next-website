@@ -1,0 +1,77 @@
+---
+title: "TapTap"
+summary: "An unfinished macOS menu bar prototype that turns knocks on a MacBook's case and taps on the desk beside it into Shortcuts and system actions."
+year: 2026
+group: "Experiments"
+kind: "macOS menu bar app"
+status: "Unfinished prototype"
+stack: ["Swift", "SwiftUI", "AppKit", "IOKit", "AVFoundation"]
+image: "/images/taptap/cover.jpg"
+imageAlt: "An open laptop with three short dashes on its screen sits on a desk, with three curved blue ripples spreading from a small blue dot to its right."
+---
+
+TapTap is a menu bar app for Apple Silicon MacBooks that listens to two sensors. The built-in accelerometer picks up knocks on the laptop's case, and the microphone picks up taps on the desk next to it. Knocks are grouped into single, double, and triple taps. Desk taps are sorted into four zones (left or right, front or rear), and each zone has its own single, double, and triple gestures. Any gesture can be bound to mute, play/pause, volume up or down, display sleep, opening an app, running a Shortcut, or running a shell command.
+
+## Two sensors in one window
+
+The app puts a status item in the menu bar and opens a window with four tabs. The dashboard shows both live signals: the accelerometer's Z axis, which rests near 1 g, and the microphone's RMS level. It also holds the knock threshold (0.12 g by default) and the tap speed, which sets how long the app waits for a second or third tap before it commits a gesture: 600, 900, or 1200 ms.
+
+<Figure src="/images/taptap/dashboard.jpg" alt="The TapTap dashboard tab in dark mode, with Enabled checked, Accelerometer and Microphone unchecked, empty bars for Accel Z and Mic level, both sensors shown as offline, a threshold slider at 0.12 g and a tap speed control set to Balanced (900ms)." caption="The dashboard with both sensors switched off, so the live bars are empty and both show as offline." />
+
+I had sensing turned off for every screenshot on this page, so nothing in them comes from a real tap.
+
+## Telling desk zones apart by sound
+
+A MacBook's built-in microphones usually show up as one combined channel, so the app cannot locate a tap by comparing arrival times between microphones. It relies on how a tap sounds, and a classifier learns what a tap in each zone sounds like from examples.
+
+An impulse detector on the microphone stream spends the first 0.75 seconds estimating the noise floor, then looks for a sharp rise in level with a crest factor above 2 and only a short run of loud samples. Sustained sound such as speech is meant to fail those checks. When a tap passes, the detector keeps 12 ms of audio from before the onset and captures about 90 ms in all. From that window it extracts temporal features (log RMS, crest, zero crossings, attack), spectral features, and MFCC-style coefficients, using its own radix-2 FFT and DCT-II.
+
+Classification is a nearest-centroid model on z-scored features. You press Calibrate on a zone in the Desk tab and tap that part of the desk. The model trains once every zone has at least five samples, though I'd record eight to ten spread across the zone. At runtime it returns no zone when a tap lies too far from every trained zone. It also scores its confidence, which drops as the two nearest zones get closer, and rejects anything under 0.35. The model can reject taps that sit near recorded negative examples, but the app never records any.
+
+<Figure src="/images/taptap/desk-zones.jpg" alt="The Desk tab, showing a profile named Default Desk, the message Need ≥5 taps per zone, and four boxes for Left Rear, Left Front, Right Rear, and Right Front, each with Samples: 0, a Calibrate button, and Single, Double, and Triple action pickers set to None." caption="The Desk tab before calibration: each zone needs five samples before the model trains." />
+
+A profile belongs to one desk and one laptop position. Move the laptop or change desks and the profile no longer matches. The Eval tab checks a profile against held-out taps and saves a JSON and CSV report, but its latency figures are fixed placeholders, and I haven't saved a report yet.
+
+## Which sensor heard it
+
+A knock on the laptop also reaches the microphone, so the core library has a rule for each microphone onset. If the accelerometer saw a strong hit within 40 ms of the microphone onset, the event counts as a knock on the case. Otherwise it goes to the desk classifier, and when no desk model is trained the onset is rejected.
+
+The rule passes its unit tests, but it doesn't work in the running app yet. The two sensors are timestamped on different clocks: microphone onsets use the audio host time, while accelerometer samples get a counter that adds 10 ms per sample from zero. The 40 ms comparison can never match. The signal processing lives in a Swift package that imports only Foundation, so its checks run without the app. Its `TapTapSmoke` program feeds the library synthetic signals, so a pass says nothing about real taps. Here's what it prints when I build the current source:
+
+```text
+PASS single accepts
+PASS single commits
+PASS lockout rejects
+PASS second accepts
+PASS double commits
+PASS warmup quiet
+PASS spike detected
+PASS mic impulse
+PASS left zone
+PASS right zone
+PASS fusion chassis
+PASS fusion desk
+PASS fusion reject
+PASS eval accuracy
+PASS eval median
+
+All smoke checks passed.
+```
+
+## Root access in a separate process
+
+The accelerometer is read through `AppleSPUHIDDevice`, a private interface that needs root, so that part runs as a small helper, `AccelHelper`, that reads the sensor and streams samples as JSON lines over a Unix socket. The app retries the socket every second until the helper appears, and also tries reading the sensor in-process. A 150 ms lockout after each knock keeps the case's mechanical ringing from counting as extra taps.
+
+The helper has two open problems. It has to be started by hand with `sudo`, and it sends samples at about 50 Hz while the knock detector assumes 100 Hz. Between the private interface and needing root, I couldn't ship the app like this.
+
+## Binding actions
+
+<Figure src="/images/taptap/chassis.jpg" alt="The Chassis tab, listing Single tap set to Mute, Double tap set to Lock Screen and Triple tap set to Run Shortcut with an empty Shortcut name field, each with a Test action button." caption="The default bindings for case knocks." />
+
+Each binding has a Test action button. The option labeled Lock Screen runs `pmset displaysleepnow`, which only sleeps the display, so the label promises more than the action does.
+
+## Where it stands
+
+TapTap is unfinished, and I have no accuracy or latency numbers. The fusion rule is inactive in the app because of the clock mismatch, the helper's sample rate doesn't match the detector, and I've never committed the code to a repository or published it.
+
+Parts of the accelerometer reader and the gesture-window approach are adapted from Tapify (MIT). The vibration-detection methods (high-pass gravity removal, STA/LTA, and Peak/MAD) are ported to Swift from spank and apple-silicon-accelerometer (both MIT). For the desk-tap pipeline I looked at how Holo and MacTapper behave and at their public documentation, and I copied none of their code. I built TapTap with AI coding agents.

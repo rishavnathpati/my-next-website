@@ -1,0 +1,57 @@
+---
+title: "AutoGroup Tabs"
+summary: "A Manifest V3 extension for Brave that keeps tabs sorted by category, closes duplicates, and can ask an LLM to place tabs that no hostname rule matches."
+year: 2026
+group: "Apps and tools"
+kind: "Browser extension"
+status: "Prototype"
+stack: ["JavaScript", "Chrome Extensions Manifest V3", "OpenRouter API"]
+image: "/images/autogroup-tabs/cover.jpg"
+imageAlt: "Three brackets divide twelve browser tabs into groups of four, with the middle tabs and their bracket outlined in blue."
+---
+
+AutoGroup Tabs is a background extension that keeps the unpinned tabs in each window in category order: work tabs first, then mail, shopping, AI chats, entertainment, and so on down a list I can edit. If I open a URL that is already open in any window, the new tab closes and the old one comes to the front. On YouTube, Hotstar, and Prime Video it keeps one tab per service in a window and loads the new link into that tab. Typing `ag` and a space in the address bar searches open tabs by title, hostname, and URL.
+
+## Rules first, a model for the leftovers
+
+Hostname rules come first because they are predictable and cost no tokens. Each category is a name and a list of matchers. `github.com` also matches its subdomains, and a trailing dot such as `amazon.` matches any ending, so one entry covers both `amazon.com` and `amazon.co.uk`. The order of the categories is the order of the tabs.
+
+<Figure src="/images/autogroup-tabs/rules.jpg" alt="The Grouping rules panel listing nine numbered categories (work, mail, shopping, ai, entertainment, chat, social, docs, news), each with a name field, up and down arrows, a remove button, and a box of hostnames." caption="The nine default categories. Each box lists the hostnames for one category, and the arrows change the order the tabs are sorted in." />
+
+Tabs that no rule matches go into a final "other" bucket. If I turn on AI sorting, the extension sends those tabs to an LLM through OpenRouter or any OpenAI-style chat-completions endpoint, 16 tabs per batch and at most 4 batches at once. A result that names a category is cached for up to 30 days. A link that fails, or comes back as "other", is not asked about again for 6 hours. The cooldown fixed an early problem: unknown sites were sent to the model again on every pass.
+
+New tabs get placed twice. As soon as a tab opens, a quick pass uses the hostname rules alone to drop it into its category's slot. A debounced full pass, which may call the model, follows 400 ms later.
+
+## What the model sees
+
+Each tab is cut down to three things before it leaves the browser: the hostname, the decoded path (at most 96 characters), and the page title (at most 120). Page content is never read, and query strings and fragments are stripped before sending, which a unit test checks. The system prompt also tells the model that tab metadata is untrusted and that it must not follow instructions found in it.
+
+Earlier versions cached results by hostname. The current code caches by link, using host, path, and title as the key, so two articles on one review site can land in different categories. The title is lowercased and a leading unread count such as `(12)` is removed, so a page that gains a count in its title still finds its cached entry.
+
+## When the model answers badly
+
+The prompt asks for bare JSON, and the parser is written for replies that ignore that. It accepts an array or an object, inside fences or prose, and ignores any category I have not defined. If nothing usable comes back, the batch is retried once with stricter instructions, and whatever is still missing becomes "other". A rate-limit response (HTTP 429) gets one retry that honors `Retry-After`.
+
+Every request has a 12 second timeout, because each pass waits for all of its classifications and one slow provider would stall it. When a request fails, the toolbar icon shows a `!` badge and the settings page shows the last error. A 404 or "No endpoints found" from OpenRouter means the model ID is wrong or retired.
+
+<Figure src="/images/autogroup-tabs/ai-error.jpg" alt="The lower half of the Smart AI sorting panel in dark mode: model field set to meta-llama/llama-3.1-8b-instruct:free, a content cache of 500, Test connection and Clear content cache buttons, and a red line reading Last AI sorting error: Provider returned HTTP 404." caption="The AI panel in dark mode, with the last error at the bottom. For this capture I fed it the extension's own HTTP 404 message." />
+
+## Sorting without tab groups
+
+The first version, from April 2, 2026, put each category with two or more tabs into a Chrome tab group. Two days later I switched to ordering tabs in the strip, so that a category doesn't disappear when its tabs close. The extension now removes tab groups after each pass. That includes groups made by hand among unpinned tabs: if you group tabs yourself, the next pass ungroups them. Pinned tabs are left alone.
+
+Passes run one at a time per window. A timer, the "Sort tabs now" button, and the startup sweep can all start one, and a request that arrives mid-pass sets a flag for a single rerun.
+
+## The settings page
+
+One HTML page serves both entry points. I wanted the action I use most to come first, and I use the popup and the full options page for different things. At popup width the page shows only the category count, AI status, "Sort tabs now", and a link to the full settings. I took these screenshots outside the installed extension, on a local test server with the browser APIs stubbed and sample settings.
+
+<Figure src="/images/autogroup-tabs/popup.jpg" alt="The compact popup: heading Tabs, kept in order, the line 9 categories and AI on, a blue Sort tabs now button, and an Open full settings button." caption="The popup layout keeps only the status line and two buttons." />
+
+The full page adds the rules editor (add, rename, reorder, remove, and restore defaults) and the AI settings, including a Test connection button. Saving the rules cleans them up (lowercase, no duplicates, and no empty rows) and re-sorts open windows. It follows the system light or dark theme.
+
+<Figure src="/images/autogroup-tabs/settings.jpg" alt="The full settings page in light mode: heading Tabs, kept in order, a status line reading 9 categories and AI on, a Sort tabs now button, the grouping rules editor on the left and the Smart AI sorting panel on the right." caption="The full settings page in light mode, with the rules editor on the left and the AI settings on the right." />
+
+## Where it stands
+
+It's a working prototype at version 0.4.0 that I load unpacked in Brave. It isn't in any extension store and has no public repository. Much of the latest work, including the per-link cache and the tests, is still uncommitted. Four unit tests cover the link payload, the cache key, and the reply parser in `classification.js`, and they pass under `node --test`. The tab sorting, duplicate handling, and AI calls have no automated tests. The manifest asks for access to every `https://` host so that custom AI endpoints work. I built it with AI coding agents.

@@ -1,0 +1,62 @@
+---
+title: "Forma"
+summary: "A local-first phone app for logging meals, workouts, water, weight, and habits, with AI meal estimates you confirm yourself and a rule-based training coach."
+year: 2026
+group: "Apps and tools"
+kind: "Mobile app"
+status: "Prototype"
+stack: ["TypeScript", "Expo", "React Native", "SQLite", "Supabase", "Gemini API", "Zod"]
+image: "/images/forma/cover.jpg"
+imageAlt: "A hand holds a phone above a plate and fork, with the same meal framed by four blue corners on the screen."
+---
+
+Forma tracks one person's meals, workouts, water, body weight, and habits. I scoped the first version, which I call Personal v0.1, as one complete day in the app: set targets, confirm a meal, finish a workout, and see Today update from saved data.
+
+The screenshots are from the web build, filled with sample data from the app's own test fixtures, with sign-in and the hosted services switched off. Camera capture and notifications need a phone, so they aren't shown.
+
+## The phone owns the data
+
+I made the database on the phone the source of truth for logging. Confirmed activity is written to SQLite before the interface reports success. A sync queue later upserts those records to Supabase Postgres, where row-level security limits each row to its owner. When an upload fails, the queue reschedules it with a delay that doubles on each attempt and stops growing at six hours.
+
+That choice has a cost: a sync layer to maintain, and one primary device until conflict handling exists. A cloud copy can only be restored into an empty install. The app downloads the whole copy, validates every row and every parent and child link, and writes it in one local transaction. If the phone already holds data, it stops and keeps both copies. It doesn't try to merge them or pick a winner.
+
+## Estimates stay drafts until confirmed
+
+Meal analysis runs in a Supabase Edge Function, so the Gemini key stays on the server. The function downloads the photo from private storage, sends the bytes to Gemini inline, validates the reply with Zod, and reconciles the meal totals with the per-item values. Each request is claimed atomically in Postgres under a rolling 24-hour limit, and a repeated request gets the stored result back.
+
+The estimate arrives as ranges with a selected value inside each one. It can carry up to five clarifying questions, and each question accepts an Other answer. Nothing counts toward Today until the meal is confirmed. Editing a saved meal re-estimates only the changed or added foods, and the new numbers stay suggestions until Save.
+
+<Shots>
+![A clarifying question asking how much paneer was in the bowl, with three portion choices, a free-text Other field, and a button to keep a wider range.](/images/forma/clarify.jpg)
+![The confirmation screen for a paneer rice bowl: 680 kcal selected within a 640 to 720 range, 38 g protein, and medium confidence for identification, portion, and preparation.](/images/forma/confirm.jpg)
+![An analysis failure screen showing a timeout, with buttons to retry, complete the meal manually, keep it for later, or delete the draft.](/images/forma/analysis-failed.jpg)
+</Shots>
+
+While the phone is offline, or when upload or analysis fails, the meal stays a local draft that can be retried, finished by hand, kept for later, or discarded.
+
+Switching from OpenRouter to Gemini meant sending image bytes inline in place of a signed URL. My API project rejected Gemini's provider-enforced structured output, so the schema goes into the prompt and Zod does the checking. Before I swap the model, the new one has to pass a fixed bakeoff against the current production path, with the passing threshold written down beforehand.
+
+Unconfirmed photos normally expire 24 hours after their last upload, and a scheduled function cleans them up. At first, photos were deleted as soon as a meal was confirmed. I reversed that, because losing the photo made it harder to review a saved meal later. Photos of confirmed meals now stay private in storage until you delete the meal, the uploaded photos, or the account. Telemetry accepts IDs, a fixed event vocabulary, and bounded numbers, and rejects image paths, meal names, and free-form food text.
+
+## A coach made of rules
+
+Workout progression is a pure function with a fixed order. Reported pain pauses progression. A session rated too hard keeps the current load. The weight goes up by the exercise's increment only when every set reached the top of the rep range at the target reps in reserve. If every set reached the bottom of the range, the advice is to add reps. Missing the minimum in two sessions in a row lowers the load.
+
+<Shots>
+![An active bench press workout with two saved sets at 60 kg, a note that 12 reps with about 2 left may earn 2.5 kg next time, and rest timer buttons.](/images/forma/workout.jpg)
+![The saved session summary, where next-session guidance for bench press says to keep the load and add reps, under the line "No AI selected the load."](/images/forma/workout-summary.jpg)
+</Shots>
+
+The Today coach is deterministic too. It counts the week's confirmed meals against breakfast, lunch, and dinner for each day so far, and workouts against the planned sessions or the weekly target. Below 40 percent coverage the confidence band is low, and from 70 percent it is high. Missing protein data drops high to medium. With low coverage the coach can decline to advise.
+
+<Figure src="/images/forma/today.jpg" alt="The Today screen for a day with one confirmed lunch: a low-confidence coach card saying there is not enough confirmed activity yet, followed by totals of 680 kcal, 38 g protein, and 0.8 L of water." caption="With one meal out of twelve expected this week, the coach says it has too little data and shows the coverage it counted." />
+
+## What I left out
+
+I decided against a friend leaderboard. A single score mixes different measures, rewards logging volume, exposes sensitive data, and punishes lapses.
+
+In August I added a gate that locked Forma every two waking hours until a photo of water in your hand passed a vision check. The idea was that a tap counter fails on exactly the days it matters. The model only reported what it saw, and a policy file turned that into pass or fail, so the strictness lived in code I could review. Two weeks later I took the gate out, along with its cloud requests and notification channels, when I simplified nutrition capture. Water logging and optional reminders stayed.
+
+## Where it stands
+
+Forma is a personal prototype. There's a debug-signed Android APK and there are Expo exports, but I haven't tested it on physical devices yet, and I haven't proven cloud restore in a packaged build. I haven't built multi-device reconciliation, Apple sign-in, or crash reporting. Rough meal estimates and comeback sessions sit unfinished on an unmerged branch. You can't get it from an app store or anywhere online. I built it with AI coding agents.

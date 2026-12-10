@@ -1,0 +1,67 @@
+---
+title: "Twenty Nine"
+summary: "A browser practice table for the card game 29, where you and a bot partner play two bots while a coach pauses on clear mistakes and explains them."
+year: 2026
+group: "Apps and tools"
+kind: "Web app"
+status: "Prototype"
+stack: ["TypeScript", "React", "Vite", "Fastify", "SQLite", "Zod", "Gemini API"]
+featured: true
+image: "/images/twenty-nine/cover.jpg"
+imageAlt: "Four fans of face-down cards surround one card of each suit on a square table, with a white heart on the blue card."
+---
+
+I wanted somewhere to practice 29 before my weekly games with friends, on my laptop or my phone. So this is a table where I play with one bot partner against two bot opponents, and a coach helps me learn the rules, remember cards, infer hidden hands, and make sound partnership decisions. I gave the coach two rules: judge the decision before the outcome, and never pretend simulated strength is certainty.
+
+The rules follow one preset, `practice-29`, which is saved with every hand. It covers bidding from 16 to 28, hidden trump, double and redouble, trump reveal, the royal pair, and match scoring to +6 or -6. One test plays 120 generated games and checks that all 32 cards and 28 points are conserved. The first table was green felt. In October I had it redone as a carrom board, which is what the screenshots show.
+
+## Judging a move without seeing the cards
+
+A coach that sees every hand would recommend plays that depend on cards I can't know. So I kept the bots, the evaluator, the browser, and the tutor away from hidden cards, and only the server holds the full deal. The evaluator receives only my hand and the public history. It draws possible deals that fit what I could know: hand sizes, suits a player has shown they lack, and royals that were declared in public. Unknown trump gets a uniform prior. Bidding strength counts only as uncertain evidence, because the data can't support a real probability model for it. For each candidate move, the evaluator runs paired simulations on the same sampled deals with the same future randomness.
+
+Analysis runs in a worker thread that targets 750 ms for a move check and 2.5 seconds for a detailed hint, with outer deadlines of 1.5 and 3.5 seconds. If too few samples finish, the worker returns a cautious answer from the bot policy, marked as limited, which cannot trigger an interruption.
+
+## When the coach interrupts
+
+I wanted the coach to stop me when I made a real mistake and stay quiet otherwise. A move is called a mistake only with at least 64 samples, a success-rate gap of at least 0.10, and a 95% interval that excludes zero.
+
+In the screenshot below, a bid of 28 on two diamonds and two hearts paused the table, and the coach said a bid of 16 scored better across possible hands.
+
+<Figure src="/images/twenty-nine/coach-pause.jpg" alt="The carrom-board table paused after a bid of 28. The coach panel on the right says Bid 16 scored better across possible hands, and the bar under the board reads A useful moment to pause, with a Continue button." caption="An overbid of 28 pauses the table, and the coach says which bid did better in simulation." />
+
+There's one gap I know about. A doubling decision can change the expected payoff without changing the success rate, so a poor stake choice may get a suggestion but no automatic interruption.
+
+Hints are there on request. They go from a question to a clue to a recommendation, and the coach labels each line with where it came from.
+
+<Figure src="/images/twenty-nine/hints.jpg" alt="The table during bidding with the coach panel showing three hint lines: a question about which suit can win several tricks, a clue about jacks and nines, and a recommendation to pass, each marked From the game analysis." caption="All three hint steps used during bidding: a question, a clue, then the recommendation to pass." />
+
+Every recommendation is an estimate against the bot policy. These aren't calibrated odds against real opponents, and the hand review labels each one an estimate, not a guarantee.
+
+## Letting Gemini talk without letting it decide
+
+Coaching text can come from Gemini when a key is set. The model sees only facts the engine produced. Its reply is parsed against a Zod schema, then checked against those facts: the evidence IDs must exist, any suggested action must be legal and must match the engine's recommendation, card references must be cards I have seen or the evidence mentions, and every number in the text must appear in the source data or in a short list of game constants. Any percentage, and words such as "guaranteed" or "certainly has", fail the check, since probabilities belong to the engine. With no key, a timeout of 8 seconds, more than 12 requests a minute, or a failed check, the built-in coaching takes over. Game state never changes because of model output. These checks lower the risk of a wrong explanation, but they can't prove every sentence correct. The screenshots here all use the built-in coaching.
+
+## Retries and the hand review
+
+Retrying a decision copies the game back to that point on a new branch, while the original attempt stays in the hand review. A retry can use information revealed earlier, so the app marks it as informed practice.
+
+<Figure src="/images/twenty-nine/hand-review.jpg" alt="The Hand review page. A list of decisions to revisit on the left starts with Bid 28, and the right side shows the four cards held at that moment, a recommendation of Bid 16 with a reason, and buttons to try a different move or practice the skill." caption="The hand review shows what the player knew before each decision, next to the engine's suggestion." />
+
+The server is the authority on game state. Every action carries a revision number, and stale revisions get a 409. Tutor replies are tied to a game, branch, and decision, so a late reply cannot overwrite a retry.
+
+## Lessons and the phone layout
+
+Six lessons with exercises cover rules, bidding, card counting, inference, partnership play, and endgames. Hinted answers and repeat submissions cannot raise the mastery score.
+
+<Figure src="/images/twenty-nine/lesson.jpg" alt="The Learn the game page on the Bid with a reason lesson. The question asks which trump suit these four cards support best; hearts is marked wrong, clubs is marked right, and a box below explains that clubs holds both the jack and the nine." caption="A bidding exercise after a wrong first answer, with the idea to remember." />
+
+On a phone, the coach moves into a bottom sheet so the board, the hand, and the bid controls fit on one screen.
+
+<Shots>
+![The phone layout during bidding, with the score strip, the full carrom board, four cards in hand, Pass and Bid buttons, and a collapsed Your coach bar at the bottom](/images/twenty-nine/phone-table.jpg)
+![The same phone layout with the coach sheet opened over the lower half of the board, showing the welcome text, the hint button, and a question box](/images/twenty-nine/phone-coach.jpg)
+</Shots>
+
+## Where it stands
+
+It's a working single-user prototype that runs on my laptop. There are no accounts and it isn't hosted, so I wouldn't put it on the internet. It has 23 passing tests, a clean production build, and a Playwright script that plays a whole hand in desktop Chromium and tries the phone controls under Android and iPhone emulation. I haven't tried it on a physical phone or with a screen reader, and I've never run the Docker setup that comes with it. I've run one live check against Gemini, and it passed. I built it with AI coding agents.

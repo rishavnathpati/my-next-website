@@ -1,0 +1,52 @@
+---
+title: "RideDeck"
+summary: "An Android app that runs beside Google Maps in split screen on a handlebar-mounted phone, with large music controls for any player, favorite-contact dialing, and Bluetooth status."
+year: 2026
+group: "Apps and tools"
+kind: "Android app"
+status: "Prototype"
+stack: ["Kotlin", "Jetpack Compose", "Android MediaSession", "DataStore"]
+image: "/images/ridedeck/cover.jpg"
+imageAlt: "A phone clamped across motorcycle handlebars shows a blue map route on the left and three round playback buttons on the right."
+---
+
+RideDeck is for a phone clamped to motorcycle handlebars. I built it because car-style dashboard systems may not expose the two-wheeler mode in Google Maps, switching between Maps and a music app takes too many taps, and ordinary phone controls are too small for gloves. I wanted to fix those on the phone I already had instead of buying a dedicated Android Auto or CarPlay display.
+
+RideDeck does no navigation itself. Google Maps runs in the other half of a split screen, and RideDeck fills its half with the current track, large Previous, Play/Pause, and Next buttons, a Maps shortcut, and a Start ride button. While a ride is started and RideDeck is on screen, it keeps the display awake. A second page holds up to four favorite contacts, and an optional card shows which Bluetooth audio devices are connected.
+
+## Maps first, dashboard second
+
+The riskiest assumption was that the real Google Maps app could sit beside a responsive panel and stay usable, so I tested that before anything else. The first prototype had little more than a Start ride button and a destination field. On an emulator, Maps opened in the adjacent window, the route, next instruction, and ETA stayed visible, and the panel kept working through rotation and divider resizing. I didn't build any dashboard until that worked.
+
+The same prototype found the limit the app still has. RideDeck asks Maps for a route with `travelmode=two-wheeler`, but in testing the directions preview showed Drive. RideDeck can't read which travel mode Maps chose, and it doesn't substitute driving mode. The button is labeled "Request motorcycle route", and the panel tells the rider to confirm motorcycle mode in Maps.
+
+## Staying awake while Maps has focus
+
+In split screen only one app has focus. When the rider touches the map, RideDeck loses it and Android moves the activity from resumed to started, while it is still on screen. RideDeck starts watching media sessions in `onStart` and stops in `onStop`, and the keep-screen-on flag follows the `STARTED` lifecycle state through `repeatOnLifecycle`. In an emulator trial with Maps closed and a 15-second screen timeout, the display was still awake after 22 seconds with a ride started.
+
+## One media layer for any player
+
+At first I only wanted YouTube Music, so the first music build accepted only that app's package name. On my phone it found no session at all, because the player I use there has a different package name. I added that second package to the list. Later I wanted Symfonium and other players to work too, and I dropped the list. RideDeck now reads every active Android media session, which needs the Notification Access grant.
+
+Without a list, RideDeck has to decide which player to control. It prefers a player I picked by hand, for as long as its session exists. After that it takes the current session if it is playing, then any playing session, then the current one, then the first it finds. Buttons are enabled only for actions the player advertises, so a player with no Previous action gets a disabled Previous button. Commands go only to the selected player. When a player lacks separate play and pause actions, RideDeck sends the play/pause key event to that one controller instead of a system-wide media key.
+
+<Shots>
+![The RideDeck dashboard on an emulator: Music and Favorites tabs, a test track title, large Previous, Pause and Next buttons, the status Playing · Symfonium, an Open Symfonium button, a Player: Automatic button, and Maps and Start ride buttons at the bottom](/images/ridedeck/dashboard.jpg)
+![The Choose player dialog over the dashboard, offering Automatic, Symfonium with a paused test track, and YouTube Music playing a different test track](/images/ridedeck/player-chooser.jpg)
+</Shots>
+
+I took these on the emulator with version 0.3.0 and silent test tracks. Version 0.3.1 adds a 48 dp album artwork slot beside the title, with a placeholder when the player sends no image. In the chooser test, Symfonium stayed selected and paused while YouTube Music started playing, and choosing Automatic then switched the controls to YouTube Music.
+
+The instrumentation tests drive the production media adapter with real Android `MediaSession` objects. One layout test runs the full dashboard in a 240 by 280 dp window at 1.3 font scale. It found clipped controls, and the fix tightened headers and spacing without shrinking the 64 dp touch targets. All 38 instrumentation tests passed on the emulator for 0.3.1.
+
+## Favorites without the contacts permission
+
+Favorites are added through the system contact picker. Android grants access to the one phone entry picked, so RideDeck never asks for the contacts permission. It copies the name and number into DataStore, drops duplicates by normalized number, stops at four, and keeps that data out of backups. Editing is allowed only while parked. Tapping a favorite opens the system dialer with the number filled in, and the call happens only if the rider confirms it there.
+
+<Figure src="/images/ridedeck/favorites.jpg" alt="The Favorites page with one saved test contact and its number, buttons to dial or remove it, a Choose contact button, and a note that dialing opens the phone app to confirm the call" caption="The favorite here is a made-up test contact used on the emulator." />
+
+## Where it stands
+
+RideDeck is a prototype, version 0.3.1, installed on my own phone. On the phone I checked it with two media players. In one test RideDeck couldn't resume a stopped player session, but once I started playback in the player, the controls worked. I did most of the other testing on an emulator, including Symfonium and the split screen beside Maps. After a controlled process restart on the emulator, the ride state and music controls came back, but I couldn't confirm that the split-screen pair restores itself, so the rider may have to pair the apps again from Recents.
+
+I haven't taken it on an actual ride yet. I haven't confirmed motorcycle mode in Maps, and I still need to check helmet audio, gloves, and outdoor visibility. The app isn't online and the source isn't public. I built it with AI coding agents.
