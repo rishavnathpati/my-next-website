@@ -11,6 +11,7 @@ import remarkGfm from 'remark-gfm';
 import { ProseTerminal } from '@/components/ui/prose-terminal';
 import AnimateOnScroll from '@/components/ui/AnimateOnScroll';
 import { formatDate } from '@/lib/formatters';
+import { siteUrl } from '@/lib/config/metadata';
 
 import { Card as MdxCard } from '@/components/ui/mdx/Card';
 import { Note } from '@/components/ui/mdx/Note';
@@ -36,7 +37,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Post Not Found' };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
   const ogImageUrl = post.imageUrl.startsWith('/') ? `${siteUrl}${post.imageUrl}` : post.imageUrl;
 
 

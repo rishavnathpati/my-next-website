@@ -1,8 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { siteUrl } from '@/lib/config/metadata';
 import { getSortedPostsData } from '@/lib/blog';
 import { portfolioItems } from '@/lib/data/portfolio';
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3001';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = [
