@@ -164,7 +164,8 @@ Page text lives in `src/lib/data/`:
 
 Colors, type sizes, the page grid and the motion are in `src/app/globals.css`; the fonts (Inter
 Tight and IBM Plex Mono) are loaded in `src/app/layout.tsx`. Light and dark follow the visitor's
-system setting, and visitors who ask their system for reduced motion get none.
+system setting until they pick one with the button in the header; the browser remembers that
+choice. Visitors who ask their system for reduced motion get none.
 
 ## Site URL
 

@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f4f3ef;
-  --raised: #fbfaf7;
-  --ink: #161614;
-  --ink-2: #3a3935;
-  --muted: #5d5b56;
-  --rule: #d9d6cf;
-  --row: #ebe9e3;
-  --accent: #1a4fb4;
+  /* Each color is light-dark(light, dark). The system setting picks one, unless the
+     visitor has chosen with the header button, which sets data-theme on <html>. */
+  color-scheme: light dark;
+  --bg: light-dark(#f4f3ef, #141413);
+  --raised: light-dark(#fbfaf7, #1c1c1a);
+  --ink: light-dark(#161614, #ecebe6);
+  --ink-2: light-dark(#3a3935, #c9c7c0);
+  --muted: light-dark(#5d5b56, #a19e97);
+  --rule: light-dark(#d9d6cf, #2e2d2a);
+  --row: light-dark(#ebe9e3, #1f1f1d);
+  --accent: light-dark(#1a4fb4, #8fb5ff);
 
   --sans: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -22,17 +25,12 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141413;
-    --raised: #1c1c1a;
-    --ink: #ecebe6;
-    --ink-2: #c9c7c0;
-    --muted: #a19e97;
-    --rule: #2e2d2a;
-    --row: #1f1f1d;
-    --accent: #8fb5ff;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @layer base {
@@ -215,6 +213,26 @@ a:hover > .arr.up {
 @media (pointer: coarse) {
   .btn {
     min-height: 2.75rem;
+  }
+}
+
+.top-act {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The light/dark button: a square as tall as the email button beside it
+   (one line of text, the padding, and the border). */
+.theme {
+  justify-content: center;
+  width: calc(1lh + 0.8rem + 2px);
+  padding: 0;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .theme {
+    min-width: 2.75rem;
   }
 }
 
@@ -524,9 +542,14 @@ main {
   mix-blend-mode: multiply;
 }
 
+/* In dark mode the sheet turns dark, the ink turns light, and the blue stays blue. */
+:root[data-theme="dark"] .ink {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
+
 @media (prefers-color-scheme: dark) {
-  /* The sheet turns dark, the ink turns light, and the blue stays blue. */
-  .ink {
+  :root:not([data-theme="light"]) .ink {
     filter: invert(1) hue-rotate(180deg);
     mix-blend-mode: screen;
   }
@@ -1101,13 +1124,7 @@ main {
 
 /* rehype-pretty-code emits both themes as CSS variables on every token. */
 .prose pre span {
-  color: var(--shiki-light);
-}
-
-@media (prefers-color-scheme: dark) {
-  .prose pre span {
-    color: var(--shiki-dark);
-  }
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
 }
 
 /* MDX components: <Note>, <Steps>. */
@@ -1252,6 +1269,21 @@ main {
   50% {
     opacity: 0.3;
   }
+}
+
+/* Switching theme: the new look grows out of the header button in a circle (ThemeToggle.tsx).
+   The circle is the only motion, so the default cross-fade is off and colors under it
+   jump straight to the new theme instead of easing in. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-switching] *,
+:root[data-switching] *::before,
+:root[data-switching] *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
