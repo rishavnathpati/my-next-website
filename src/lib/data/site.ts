@@ -1,7 +1,7 @@
 export const site = {
   name: 'Rishav Nath Pati',
-  role: 'Unity developer for conversational AI and XR',
-  focus: 'AI NPCs, speech systems, VR',
+  role: 'Software engineer, Unity and real-time interaction',
+  focus: 'Real-time interaction, embodiment, interactive media',
   email: 'patirishavnath@gmail.com',
   location: 'India',
   // The home page shows the current time in this zone, and the offset when it cannot.

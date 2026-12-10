@@ -5,7 +5,8 @@ const paragraphs = [
 ];
 
 export const about = {
-  headline: 'I build AI-driven NPCs, speech systems, and VR character interaction in Unity.',
+  headline:
+    "I'm a software engineer who works mostly in Unity and C#, on real-time interaction, embodied characters, and interactive media.",
   // The home page leads with this one; the About page shows all three.
   intro: paragraphs[0],
   paragraphs,

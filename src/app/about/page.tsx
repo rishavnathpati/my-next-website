@@ -10,7 +10,7 @@ import { skillGroups } from '@/lib/data/skills';
 
 export const metadata = pageMetadata(
   'About',
-  'Unity developer at Convai building conversational NPCs, speech pipelines, and VR interaction. Experience, education, and skills.',
+  'Software engineer at Convai, working mostly in Unity and C# on real-time interaction and embodied characters. Experience, education, and skills.',
   '/about',
 );
 
