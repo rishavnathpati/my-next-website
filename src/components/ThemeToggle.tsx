@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type MouseEvent } from 'react';
 
 const system = '(prefers-color-scheme: dark)';
 
@@ -22,14 +22,40 @@ function subscribe(onChange: () => void) {
   };
 }
 
-function toggle() {
-  const next = isDark() ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
+function save(theme: string) {
+  document.documentElement.dataset.theme = theme;
   try {
-    localStorage.setItem('theme', next);
+    localStorage.setItem('theme', theme);
   } catch {
     // Storage can be blocked; the choice then lasts until the page is left.
   }
+}
+
+function toggle(event: MouseEvent<HTMLButtonElement>) {
+  const next = isDark() ? 'light' : 'dark';
+  const html = document.documentElement;
+  if (!('startViewTransition' in document) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    save(next);
+    return;
+  }
+
+  // The new theme grows out of the button in a circle until it covers the window.
+  const box = event.currentTarget.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+  html.dataset.switching = '';
+  const transition = document.startViewTransition(() => save(next));
+  transition.ready
+    .then(() =>
+      html.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+      ),
+    )
+    .catch(() => {}); // Skipped by a second click; the theme is still saved.
+  transition.finished.finally(() => delete html.dataset.switching);
 }
 
 export function ThemeToggle() {
