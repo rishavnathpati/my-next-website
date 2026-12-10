@@ -14,7 +14,6 @@ import {
 import { highlightedPortfolioItems } from "@/lib/data/portfolio";
 import { ArrowRight, Github, ExternalLink, FolderGit2, GitBranch, Star, GitFork, ChevronDown, ChevronUp, Terminal } from 'lucide-react';
 
-// Memoized portfolio card component
 const PortfolioCard = memo(function PortfolioCard({ 
   item, 
   isExpanded, 
@@ -24,15 +23,20 @@ const PortfolioCard = memo(function PortfolioCard({
   isExpanded: boolean;
   onToggle: () => void;
 }) {
+  const panelId = `${item.slug}-details`;
+
   return (
     <Card
       className={`overflow-hidden transition-all duration-300 ${
         isExpanded ? 'md:col-span-2' : ''
       } hover:border-primary/50 bg-black/20 border-border/50`}
     >
-      <div
-        className="border-b border-border/50 cursor-pointer transition-colors hover:bg-black/30"
+      <button
+        type="button"
+        className="w-full border-b border-border/50 text-left bg-transparent transition-colors hover:bg-black/30"
         onClick={onToggle}
+        aria-expanded={isExpanded}
+        aria-controls={panelId}
       >
         <CardHeader className="p-4">
           <div className="flex items-start justify-between gap-4">
@@ -70,10 +74,12 @@ const PortfolioCard = memo(function PortfolioCard({
             </div>
           </div>
         </CardHeader>
-      </div>
+      </button>
 
-      {/* Expandable content with smooth height transition */}
       <div
+        id={panelId}
+        role="region"
+        aria-label={`${item.title} details`}
         className={`transition-[max-height,opacity] duration-300 ease-in-out overflow-hidden ${
           isExpanded ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
         }`}
@@ -118,16 +124,20 @@ const PortfolioCard = memo(function PortfolioCard({
           </div>
         </CardContent>
         <CardFooter className="p-4 flex justify-between items-center">
-          <Button
-            variant="ghost"
-            size="sm"
-            asChild
-            className="font-mono text-xs hover:bg-primary/10"
-          >
-            <Link href={item.detailsUrl || '#'}>
-              view_details.md <ArrowRight className="ml-1 h-3 w-3" />
-            </Link>
-          </Button>
+          {item.detailsUrl ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              asChild
+              className="font-mono text-xs hover:bg-primary/10"
+            >
+              <Link href={item.detailsUrl}>
+                view_details.md <ArrowRight className="ml-1 h-3 w-3" />
+              </Link>
+            </Button>
+          ) : (
+            <div />
+          )}
           <div className="flex items-center gap-2">
             {item.githubUrl && (
               <Button
@@ -173,8 +183,6 @@ const PortfolioCard = memo(function PortfolioCard({
 function PortfolioHighlightsComponent() {
   const [expandedItem, setExpandedItem] = useState<string | null>(null);
   
-  // Use data directly - these are static imports that don't change
-
   return (
     <section id="portfolio-highlights" className="py-20 lg:py-28 bg-black/20 backdrop-blur-sm">
       <div className="container mx-auto px-4">
@@ -187,7 +195,6 @@ function PortfolioHighlightsComponent() {
           </div>
 
           <div className="bg-black/30 rounded-lg border border-border p-6">
-            {/* Terminal-like header */}
             <div className="flex items-center gap-2 mb-6 text-muted-foreground group">
               <Terminal size={18} className="group-hover:text-primary transition-colors" />
               <span className="font-mono text-sm group-hover:text-primary transition-colors">$ ls featured_repos</span>
@@ -221,6 +228,4 @@ function PortfolioHighlightsComponent() {
   );
 }
 
-// Keep the PortfolioCard memoized as it's used in a list and has complex rendering
-// But the parent component doesn't need memoization since it has its own state management
 export const PortfolioHighlights = PortfolioHighlightsComponent;

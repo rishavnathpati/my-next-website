@@ -16,12 +16,12 @@ export const viewport = {
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] text-center px-4 lg:ml-[300px]">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] text-center px-4">
       <div className="max-w-md">
-        <h1 className="text-6xl md:text-9xl font-bold text-primary mb-4 font-raleway">
+        <h1 className="text-6xl md:text-9xl font-bold text-primary mb-4 font-mono">
           404
         </h1>
-        <h2 className="text-2xl md:text-3xl font-semibold mb-4 text-foreground font-poppins">
+        <h2 className="text-2xl md:text-3xl font-semibold mb-4 text-foreground font-mono">
           Page Not Found
         </h2>
         <p className="text-lg text-muted-foreground mb-8">

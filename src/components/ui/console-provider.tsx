@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useCallback, useState, useEffect, ReactNode, useMemo } from 'react';
+import { createContext, useContext, useCallback, useState, useEffect, ReactNode, useMemo, useRef } from 'react';
 import { findCommand } from '@/lib/commands/main';
 import { CommandError } from '@/lib/commands/index';
 import { MAX_LOGS, MAX_COMMAND_HISTORY } from '@/lib/constants';
@@ -41,20 +41,18 @@ interface ConsoleProviderProps {
   children: ReactNode;
 }
 
-// Counter for unique log IDs, outside component state
-let logIdCounter = 0;
-
 export function ConsoleProvider({ children }: ConsoleProviderProps) {
   const [logs, setLogs] = useState<LogMessage[]>([]);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [isTerminalFullScreen, setIsTerminalFullScreen] = useState(false);
+  const logIdCounter = useRef(0);
+  const hasShownWelcome = useRef(false);
 
   const addLog = useCallback((message: string, type: LogMessage['type']) => {
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     setLogs(prev => {
-      // Use and increment the counter directly for the ID
-      const newLog = { message, type, timestamp, id: logIdCounter++ };
+      const newLog = { message, type, timestamp, id: logIdCounter.current++ };
       const updatedLogs = [...prev, newLog];
       // Limit log length
       if (updatedLogs.length > MAX_LOGS) return updatedLogs.slice(-MAX_LOGS);
@@ -70,7 +68,7 @@ export function ConsoleProvider({ children }: ConsoleProviderProps) {
   // Clear logs method
   const clearLogs = useCallback(() => {
     setLogs([]);
-    logIdCounter = 0; // Reset the counter
+    logIdCounter.current = 0;
   }, []);
 
   // Toggle terminal full-screen mode
@@ -83,31 +81,22 @@ export function ConsoleProvider({ children }: ConsoleProviderProps) {
 
   // Command execution
   const executeCommand = useCallback((commandStr: string) => {
+    const trimmedCommand = commandStr.trim();
+    if (!trimmedCommand) {
+      return;
+    }
+
+    const nextHistory = [...commandHistory, trimmedCommand].slice(-MAX_COMMAND_HISTORY);
+
     // Add command to history
-    setCommandHistory(prev => {
-      const newHistory = [...prev, commandStr];
-      // Limit history length
-      if (newHistory.length > MAX_COMMAND_HISTORY) return newHistory.slice(-MAX_COMMAND_HISTORY);
-      return newHistory;
-    });
+    setCommandHistory(nextHistory);
     setHistoryIndex(-1);
-    
+
     // Log the command with special type
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => {
-      const newLog = { 
-        message: commandStr, 
-        type: 'command' as const, 
-        timestamp, 
-        id: logIdCounter++ 
-      };
-      const updatedLogs = [...prev, newLog];
-      if (updatedLogs.length > MAX_LOGS) return updatedLogs.slice(-MAX_LOGS);
-      return updatedLogs;
-    });
+    addLog(trimmedCommand, 'command');
     
     // Parse command and arguments
-    const [command, ...args] = commandStr.trim().split(/\s+/);
+    const [command, ...args] = trimmedCommand.split(/\s+/);
     
     // Find and execute command
     const cmd = findCommand(command);
@@ -119,8 +108,8 @@ export function ConsoleProvider({ children }: ConsoleProviderProps) {
           error, 
           success, 
           clear: clearLogs,
-          commandHistory, // Pass only the previous history, not including current command
-          toggleTerminal: toggleTerminalFullScreen // Pass the terminal toggle function
+          commandHistory: nextHistory,
+          toggleTerminal: toggleTerminalFullScreen
         });
       } catch (err) {
         if (err instanceof CommandError) {
@@ -134,7 +123,7 @@ export function ConsoleProvider({ children }: ConsoleProviderProps) {
     } else {
       error(`Command not found: ${command}`);
     }
-  }, [log, warn, error, success, clearLogs, commandHistory, toggleTerminalFullScreen]);
+  }, [addLog, log, warn, error, success, clearLogs, commandHistory, toggleTerminalFullScreen]);
   
   // Command history navigation
   const getPreviousCommand = useCallback(() => {
@@ -159,21 +148,19 @@ export function ConsoleProvider({ children }: ConsoleProviderProps) {
   }, [commandHistory, historyIndex]);
 
 
-  // Show welcome message on first mount
   useEffect(() => {
-    // Check if this is the first visit (optional - could use localStorage)
+    if (hasShownWelcome.current) return;
+    hasShownWelcome.current = true;
+
     const hasSeenWelcome = sessionStorage.getItem('hasSeenWelcome');
-    
+
     if (!hasSeenWelcome) {
-      // Show full welcome message on first load
       showWelcomeMessage({ log, warn, error, success });
       sessionStorage.setItem('hasSeenWelcome', 'true');
     } else {
-      // Show shorter message on subsequent loads
       log('Welcome back! Try: cat featured/START_HERE.txt | Type "help" for all commands');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Empty dependency array ensures this runs only once on mount
+  }, [log, warn, error, success]);
 
   // Memoize the context value to prevent unnecessary re-renders
   const contextValue = useMemo(() => ({

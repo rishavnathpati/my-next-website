@@ -12,11 +12,9 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-// Enable ISR with 1 hour revalidation for portfolio items
-export const revalidate = 3600; // Revalidate every hour
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  // Pre-generate all portfolio items since there are fewer of them
   return portfolioItems.map((item) => ({
     slug: item.slug,
   }));
@@ -62,7 +60,6 @@ export default async function PortfolioDetailPage(props: Props) {
     notFound();
   }
 
-  // Get related projects (same category, excluding current project)
   const relatedProjects = portfolioItems
     .filter(item => item.category === project.category && item.slug !== project.slug)
     .slice(0, 3);

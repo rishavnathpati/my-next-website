@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3001';
+// NEXT_PUBLIC_SITE_URL wins (set it once a custom domain exists); on Vercel fall back
+// to the project's production domain so canonical, OG and sitemap URLs are never localhost.
+export const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : 'http://localhost:3000');
 
 export const siteMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
