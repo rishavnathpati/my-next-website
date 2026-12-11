@@ -1271,9 +1271,9 @@ main {
   }
 }
 
-/* Switching theme: the new look grows out of the header button in a circle (ThemeToggle.tsx).
-   The circle is the only motion, so the default cross-fade is off and colors under it
-   jump straight to the new theme instead of easing in. */
+/* Switching theme: the new look grows out of the header button in a circle, or fades in
+   when reduced motion is asked for (ThemeToggle.tsx). That is the only motion, so the
+   default cross-fade is off and colors jump straight to the new theme instead of easing in. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
