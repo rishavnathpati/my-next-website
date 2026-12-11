@@ -34,25 +34,30 @@ function save(theme: string) {
 function toggle(event: MouseEvent<HTMLButtonElement>) {
   const next = isDark() ? 'light' : 'dark';
   const html = document.documentElement;
-  if (!('startViewTransition' in document) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!('startViewTransition' in document)) {
     save(next);
     return;
   }
 
   // The new theme grows out of the button in a circle until it covers the window.
+  // With reduced motion asked for, it fades in instead, as the system's own setting does.
   const box = event.currentTarget.getBoundingClientRect();
   const x = box.left + box.width / 2;
   const y = box.top + box.height / 2;
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pseudoElement = '::view-transition-new(root)';
 
   html.dataset.switching = '';
   const transition = document.startViewTransition(() => save(next));
   transition.ready
     .then(() =>
-      html.animate(
-        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
-      ),
+      reduce
+        ? html.animate({ opacity: [0, 1] }, { duration: 400, easing: 'ease', pseudoElement })
+        : html.animate(
+            { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+            { duration: 650, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', pseudoElement },
+          ),
     )
     .catch(() => {}); // Skipped by a second click; the theme is still saved.
   transition.finished.finally(() => delete html.dataset.switching);
